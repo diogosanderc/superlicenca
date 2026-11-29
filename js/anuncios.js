@@ -10,7 +10,7 @@
   const ID_PREMIADO_IOS = 'ca-app-pub-9207064721204036/6479567763';
   // Bloco de BANNER fixo na base da tela. Crie um bloco "Banner" no AdMob e cole o ID aqui; vazio = sem banner.
   // Para testar sem gerar impressão real, dá para usar o bloco de teste do Google: ca-app-pub-3940256099942544/2435281174
-  const ID_BANNER_IOS = '';
+  const ID_BANNER_IOS = 'ca-app-pub-9207064721204036/1347767807';
   const CORRIDAS_ENTRE_ANUNCIOS = 3;
 
   const cap = raiz.Capacitor;
