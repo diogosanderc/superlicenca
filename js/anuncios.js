@@ -1,5 +1,5 @@
 // Anúncios de tela cheia (AdMob) para quem não tem o Premium, como no GOLAÇO:
-// um a cada 3 corridas, sempre depois do resultado (ao voltar para o paddock), nunca no meio do fim de semana.
+// um a cada 2 corridas, sempre depois do resultado (ao voltar para o paddock), nunca no meio do fim de semana.
 // No navegador não há anúncio. O plugin nativo é ios/App/App/AnunciosPlugin.swift.
 (function (raiz) {
   // Bloco intersticial do Superlicença no AdMob (o App ID fica no Info.plist, GADApplicationIdentifier).
@@ -11,7 +11,7 @@
   // Bloco de BANNER fixo na base da tela. Crie um bloco "Banner" no AdMob e cole o ID aqui; vazio = sem banner.
   // Para testar sem gerar impressão real, dá para usar o bloco de teste do Google: ca-app-pub-3940256099942544/2435281174
   const ID_BANNER_IOS = 'ca-app-pub-9207064721204036/1347767807';
-  const CORRIDAS_ENTRE_ANUNCIOS = 3;
+  const CORRIDAS_ENTRE_ANUNCIOS = 2;
 
   const cap = raiz.Capacitor;
   const nativo = !!(cap && cap.isNativePlatform && cap.isNativePlatform());
