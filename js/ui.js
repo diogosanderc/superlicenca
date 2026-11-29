@@ -3440,10 +3440,11 @@
   C.definirPremium(BoxPremium.ativo);
   BoxPremium.aoMudar((v) => {
     C.definirPremium(v);
+    BoxAnuncios.banner(v);
     render();
     if (v) aviso('Premium ativado! Obrigado.', 'estrela');
   });
-  BoxPremium.iniciar();
+  BoxPremium.iniciar().then(() => BoxAnuncios.banner(BoxPremium.ativo));
   BoxAnuncios.iniciar();
   BoxSave.iniciar(CHAVE_SAVE).catch(() => {}).then(render);
 })();

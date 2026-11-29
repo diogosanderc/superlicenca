@@ -14,11 +14,14 @@ public class AnunciosPlugin: CAPPlugin, CAPBridgedPlugin {
     public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "initAds", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "showInterstitialAd", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "showRewardedAd", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "showRewardedAd", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "showBanner", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "hideBanner", returnType: CAPPluginReturnPromise)
     ]
 
     private var interstitialAd: InterstitialAd?
     private var rewardedAd: RewardedAd?
+    private var banner: BannerView?
     private var chamadaPremiado: CAPPluginCall?
     private var ganhouRecompensa = false
 
@@ -123,6 +126,52 @@ public class AnunciosPlugin: CAPPlugin, CAPBridgedPlugin {
             }
         }
     }
+
+    // Banner fixo na base da tela (anúncio adaptável). O JS recebe o evento "bannerAltura" com a altura real quando
+    // o anúncio chega (e 0 se falhar), para deixar o espaço livre no jogo só quando há anúncio de verdade.
+    @objc func showBanner(_ call: CAPPluginCall) {
+        guard let adId = call.getString("adId") else {
+            call.reject("adId é obrigatório")
+            return
+        }
+        DispatchQueue.main.async {
+            guard let vc = self.bridge?.viewController else {
+                call.reject("Sem tela para mostrar o banner")
+                return
+            }
+            self.banner?.removeFromSuperview()
+            let largura = vc.view.safeAreaLayoutGuide.layoutFrame.width
+            let banner = BannerView(adSize: currentOrientationAnchoredAdaptiveBanner(width: largura))
+            banner.adUnitID = adId
+            banner.rootViewController = vc
+            banner.delegate = self
+            banner.translatesAutoresizingMaskIntoConstraints = false
+            banner.isHidden = true
+            vc.view.addSubview(banner)
+            NSLayoutConstraint.activate([
+                banner.centerXAnchor.constraint(equalTo: vc.view.centerXAnchor),
+                banner.bottomAnchor.constraint(equalTo: vc.view.safeAreaLayoutGuide.bottomAnchor)
+            ])
+            let request = Request()
+            if call.getBool("npa") == true {
+                let extras = Extras()
+                extras.additionalParameters = ["npa": "1"]
+                request.register(extras)
+            }
+            banner.load(request)
+            self.banner = banner
+            call.resolve()
+        }
+    }
+
+    @objc func hideBanner(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            self.banner?.removeFromSuperview()
+            self.banner = nil
+            self.notifyListeners("bannerAltura", data: ["height": 0])
+            call.resolve()
+        }
+    }
 }
 
 extension AnunciosPlugin: FullScreenContentDelegate {
@@ -138,5 +187,18 @@ extension AnunciosPlugin: FullScreenContentDelegate {
         chamadaPremiado = nil
         rewardedAd = nil
         call.reject("Falha ao mostrar o anúncio: \(error.localizedDescription)")
+    }
+}
+
+extension AnunciosPlugin: BannerViewDelegate {
+    public func bannerViewDidReceiveAd(_ bannerView: BannerView) {
+        bannerView.isHidden = false
+        notifyListeners("bannerAltura", data: ["height": Double(bannerView.adSize.size.height)])
+    }
+
+    public func bannerView(_ bannerView: BannerView, didFailToReceiveAdWithError error: Error) {
+        print("Banner falhou: \(error.localizedDescription)")
+        bannerView.isHidden = true
+        notifyListeners("bannerAltura", data: ["height": 0])
     }
 }

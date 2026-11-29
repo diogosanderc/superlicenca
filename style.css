@@ -36,6 +36,8 @@ body {
   color: var(--texto);
   font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   -webkit-text-size-adjust: 100%;
+  /* espaço do banner de anúncio fixo embaixo (js/anuncios.js): o banner fica acima da área segura, por isso soma a margem */
+  padding-bottom: calc(var(--banner-h, 0px) + env(safe-area-inset-bottom, 0px) * var(--banner-on, 0));
 }
 button {
   font: inherit;
@@ -149,7 +151,7 @@ p { margin: 0; overflow-wrap: anywhere; }
 }
 
 /* Balão de ajuda que sobe de baixo */
-.balao-fundo { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55); z-index: 30; display: flex; align-items: flex-end; justify-content: center; padding: 16px; padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
+.balao-fundo { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55); z-index: 30; display: flex; align-items: flex-end; justify-content: center; padding: 16px; padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px) + var(--banner-h, 0px)); }
 .balao-fundo[hidden] { display: none; }
 .balao { width: 100%; max-width: 480px; background: var(--painel); border: 1px solid var(--borda); border-radius: var(--raio); padding: 20px; display: grid; gap: 12px; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5); animation: subir 0.18s ease-out; }
 .balao h3 { color: var(--texto); font-size: 16px; text-transform: none; letter-spacing: 0; }
@@ -326,7 +328,7 @@ body.sem-topo .topo { display: none; }
 .equipe-dinheiro > span { display: grid; gap: 2px; padding: 8px 10px; border-radius: var(--raio-p); background: var(--painel-2); min-width: 0; }
 .equipe-dinheiro small { font-size: 11px; color: var(--fraco); }
 .equipe-dinheiro b { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.barra-confirmar { position: fixed; left: 50%; transform: translateX(-50%); bottom: 0; width: 100%; max-width: 480px; z-index: 15;
+.barra-confirmar { position: fixed; left: 50%; transform: translateX(-50%); bottom: var(--banner-h, 0px); width: 100%; max-width: 480px; z-index: 15;
   padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px)); background: linear-gradient(180deg, transparent, var(--fundo) 30%); }
 
 /* ---------- fim de semana ---------- */
@@ -394,7 +396,7 @@ body.sem-topo .topo { display: none; }
 
 .toast {
   position: fixed; left: 50%; transform: translateX(-50%);
-  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px) + var(--banner-h, 0px));
   width: max-content; max-width: calc(100% - 32px); background: var(--alerta); color: #111; font-weight: 600;
   padding: 10px 18px; border-radius: 999px; z-index: 20; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4); text-align: center;
 }
@@ -626,7 +628,7 @@ button.seguir.ativo { color: var(--alerta); border-color: rgba(255, 176, 32, 0.6
 .largada-grande { font-size: 72px; font-weight: 900; font-style: italic; line-height: 1; color: var(--texto); }
 .largada-grande.top { color: var(--ouro); }
 .folha-largada .principal { width: 100%; }
-.folha-fundo { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.6); z-index: 30; display: flex; align-items: flex-end; justify-content: center; padding: 16px; padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
+.folha-fundo { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.6); z-index: 30; display: flex; align-items: flex-end; justify-content: center; padding: 16px; padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px) + var(--banner-h, 0px)); }
 .folha-fundo[hidden] { display: none; }
 .folha { width: 100%; max-width: 480px; background: var(--painel); border: 1px solid rgba(255, 176, 32, 0.55); border-radius: var(--raio); padding: 20px; display: grid; gap: 14px; animation: subir 0.18s ease-out; }
 .folha h3 { color: var(--texto); font-size: 18px; text-transform: none; letter-spacing: 0; }
