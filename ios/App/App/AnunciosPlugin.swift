@@ -141,7 +141,7 @@ public class AnunciosPlugin: CAPPlugin, CAPBridgedPlugin {
             }
             self.banner?.removeFromSuperview()
             let largura = vc.view.safeAreaLayoutGuide.layoutFrame.width
-            let banner = BannerView(adSize: currentOrientationAnchoredAdaptiveBanner(width: largura))
+            let banner = BannerView(adSize: largeAnchoredAdaptiveBanner(width: largura))
             banner.adUnitID = adId
             banner.rootViewController = vc
             banner.delegate = self
