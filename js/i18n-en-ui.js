@@ -400,7 +400,7 @@
     "Olheiros": "Scouts",
     "Ninguém importante hoje.": "Nobody important today.",
     "NFD": "DNF",
-    "▲ Os {1} primeiros sobem para {2} {3}": "▲ The top {1} move up to {2} {3}",
+    "▲ Os {1} primeiros sobem para {2} {3}": "▲ The top {1} move up to {3}",
     "· 1 vitória": "· 1 win",
     "· {1} vitórias": "· {1} wins",
     "Deixar de seguir": "Unfollow",

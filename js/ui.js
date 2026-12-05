@@ -1426,15 +1426,16 @@
     const camp = C.campeonato(estado.campeonato);
     const proximo = Dados.CAMPEONATOS[camp.ordem + 1];
     const destino = proximo ? proximo.curto : null;
-    return `<div class="classificacao">${tabela.map((x, i) => {
+    return `<div class="classificacao"><div class="camp-cab"><span>Pos</span><span></span><span>Piloto</span><span>Pts</span><span></span></div>${tabela.map((x, i) => {
       const eq = C.equipeBase(x.equipe);
       const eu = x.id === 'jogador';
       const seguido = estado.seguindo === x.id;
       const corte = destino && i === C.VAGAS_SUBIDA ? `<div class="camp-corte"><span>▲ Os ${C.VAGAS_SUBIDA} primeiros sobem para ${camp.ordem >= 2 ? 'a' : 'o'} ${destino}</span></div>` : '';
       return `${corte}<div class="camp-linha ${eu ? 'jogador' : ''} ${seguido ? 'seguido' : ''} ${i < C.VAGAS_SUBIDA ? 'sobe' : ''}">
-        <span class="camp-pos"><b>${i + 1}</b><small>${x.pontos} pts</small></span>
+        <span class="camp-pos"><b>${i + 1}</b></span>
         <i class="camp-cor" style="background:${eq.cor}"></i>
         <span class="camp-nome"><span>${nomeDestaque(x.nome)}</span><small>${esc(eq.nome)}${x.vitorias ? ` · ${x.vitorias} vitória${x.vitorias > 1 ? 's' : ''}` : ''}</small></span>
+        <span class="camp-pts"><b>${x.pontos}</b></span>
         ${eu ? '<span class="chip">Você</span>' : `<button class="seguir ${seguido ? 'ativo' : ''}" data-acao="seguir" data-id="${x.id}" aria-pressed="${seguido}" aria-label="${seguido ? 'Deixar de seguir' : 'Seguir'} ${esc(x.nome)}">${icone('estrela', seguido ? 'ico-cheio' : '')}</button>`}
       </div>`;
     }).join('')}</div>`;
@@ -1452,10 +1453,11 @@
       else if (feito) status = `<span class="pos-mini ${!feito.fora && feito.pos <= 3 ? 'top' : ''}">${feito.fora ? 'Abandono' : 'P' + feito.pos}</span>`;
       else if (i < estado.etapa) status = '<span class="fraco mini">Fora</span>';
       else status = '';
-      return `<div class="cal-linha ${i === estado.etapa ? 'atual' : i < estado.etapa ? 'passada' : ''}">
-        <span class="cal-num">E${i + 1}</span>
-        <span class="cal-nome"><b>${esc(pista.nome)}</b><small>${esc(pista.local)} · ${tipoPista[pista.tipo][1]}</small></span>
-        <span class="cal-dir">${C.compostoUnico(estado) ? chipComposto(i) : ''}${status}</span>
+      return `<div class="cal-linha cal-card ${i === estado.etapa ? 'atual' : i < estado.etapa ? 'passada' : ''}">
+        <div class="cal-topo"><span class="cal-num">Etapa ${i + 1}</span><span class="cal-dir">${status}</span></div>
+        <b class="cal-pista">${esc(pista.nome)}</b>
+        <small class="cal-local">${esc(pista.local)} · ${tipoPista[pista.tipo][1]}</small>
+        ${C.compostoUnico(estado) ? `<div class="cal-comp">${chipComposto(i)}</div>` : ''}
       </div>`;
     }).join('')}</div>`;
   }
@@ -1833,7 +1835,7 @@
     if (!tela.desafioModal && !tela.propostaId && !Tutorial.ativo() && !tela.checagem && C.desafioModalPendente(estado)) { tela.desafioModal = true; salvar(); }
     const conteudo = {
       resumo: () => `${cartaoProximaEtapa()}<div class="grade">${C.desafioAtivo(estado) ? cartaoDesafio() : ''}${cartaoCompanheiro()}${cartaoRivalCarreira()}</div>`,
-      campeonato: () => `<div class="grade">${cartao('Classificação', listaCampeonato())}${cartao(`Calendário ${estado.ano}`, calendario())}</div>`,
+      campeonato: () => `<div class="grade">${cartao('Tabela', listaCampeonato())}${cartao(`Calendário ${estado.ano}`, calendario())}</div>`,
       piloto: painelPiloto,
       oficina: () => `<div class="grade">${cartaoOficina()}${estado.campeonato === 'f1' ? cartaoDesenvolvimento() : ''}${Kart.monoposto() ? cartaoBox() : ''}${cartaoGaragem()}</div>`,
       financas: () => `<div class="grade">${cartaoCaixa()}${cartaoPatrocinio()}${cartaoBanco()}</div>`,
