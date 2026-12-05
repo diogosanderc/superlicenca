@@ -1913,3 +1913,11 @@ body.na-corrida .corrida > .painel { padding-top: calc(env(safe-area-inset-top, 
   .res-grid .c-tempo { display: none; }
   .res-grid .camp-cab, .res-grid .camp-linha { grid-template-columns: 30px 4px minmax(0, 1fr) 74px; }
 }
+
+/* Cartão da próxima etapa (aba Etapa do paddock) com a mesma hierarquia dos cartões do calendário */
+.hero { position: relative; overflow: hidden; border: 1px solid #1d222c; background: linear-gradient(180deg, #12151c, #0f1218); }
+.hero::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--destaque); }
+.hero .cartao-topo h3 { font-size: 11px; font-weight: 700; letter-spacing: 1.8px; text-transform: uppercase; color: var(--fraco); }
+.hero .etapas-barra { height: 5px; }
+.hero-pista h2 { font-family: var(--fonte-titulo); font-style: italic; font-weight: 800; font-size: 30px; line-height: 1.05; letter-spacing: -0.4px; text-shadow: 0 2px 14px rgba(0, 0, 0, 0.35); }
+.hero-pista h2 b { color: inherit; }
