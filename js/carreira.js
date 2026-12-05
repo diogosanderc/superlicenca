@@ -2080,7 +2080,9 @@
       vitorias: estado.vitorias.jogador || 0, podios: estado.podios.jogador || 0,
       duelo: estado.duelo && companheiro(estado) ? { ...estado.duelo, nome: companheiro(estado).nome, pontosEle: estado.pontos[estado.duelo.id] || 0 } : null };
 
-    rel.podio = tabela.slice(0, 3).map((t) => ({ id: t.id, nome: t.nome, equipe: t.equipe }));
+    rel.podio = tabela.slice(0, 3).map((t) => ({ id: t.id, nome: t.nome, equipe: t.equipe, pontos: t.pontos }));
+    // Tabela final resumida para a tela de fim de temporada: do 4º ao 6º e o jogador, com a equipe e os pontos.
+    rel.tabelaFinal = tabela.map((t, i) => ({ pos: i + 1, id: t.id, nome: t.nome, equipe: t.equipe, pontos: t.pontos })).filter((t) => (t.pos >= 4 && t.pos <= 6) || t.id === 'jogador');
     if (pos <= VAGAS_SUBIDA) {
       const premio = Math.round(camp.premioCampeao / 2 ** (pos - 1));
       estado.dinheiro += premio;
