@@ -2438,15 +2438,16 @@
     document.getElementById('btn-play').innerHTML = corrida.terminou ? 'Ver resultado' : icone(tela.pausado ? 'play' : 'pausa', 'ico-cheio');
     document.getElementById('btn-play').classList.toggle('principal', corrida.terminou);
     // Com compostos (F2 e F1) ou pista molhada, cada linha mostra o pneu do carro: vermelho macio, amarelo médio, branco duro, azul chuva.
-    const mostraPneu = !!corrida.compostos || !!corrida.molhado;
+    const mostraPneu = true; // sempre mostra o pneu de cada carro: macio/médio/duro com compostos, chuva (azul) no molhado e o macio do kart
     const LETRA_PNEU = { M: 'S', Md: 'M', D: 'H' };
     const bolaPneu = (c) => {
-      if (!mostraPneu) return '';
-      const cor = c.fora ? null : corrida.molhado ? '#2f8cff' : Engine.PNEUS[c.pneu] ? Engine.PNEUS[c.pneu].cor : null;
-      return `<span class="vivo-pneu">${cor ? seloPneu(corrida.molhado ? 'W' : LETRA_PNEU[c.pneu] || '', cor) : ''}</span>`;
+      if (c.fora) return '<span class="vivo-pneu"></span>';
+      let letra = 'S', cor = '#ff3b30';
+      if (corrida.molhado) { letra = 'W'; cor = '#2f8cff'; }
+      else if (corrida.compostos && Engine.PNEUS[c.pneu]) { letra = LETRA_PNEU[c.pneu] || ''; cor = Engine.PNEUS[c.pneu].cor; }
+      return `<span class="vivo-pneu">${seloPneu(letra, cor)}</span>`;
     };
-    document.getElementById('tabela').innerHTML = `<div class="ao-vivo ${mostraPneu ? 'com-pneu' : 'sem-pneu'} ${corrida.terminou ? 'fim' : ''}">
-      <div class="vivo-cab"><span class="c-pos">Pos</span><span></span><span>Piloto</span>${mostraPneu ? '<span class="c-pneu">Pneu</span>' : ''}<span class="c-tempo">Volta</span><span></span><span class="c-dif">Dif.</span></div>${ordem.map((c) => {
+    document.getElementById('tabela').innerHTML = `<div class="vivo-cab"><span class="c-pos">Pos</span><span></span><span>Piloto</span>${mostraPneu ? '<span class="c-pneu">Pneu</span>' : ''}<span class="c-tempo">Volta</span><span></span><span class="c-dif">Dif.</span></div><div class="ao-vivo ${mostraPneu ? 'com-pneu' : 'sem-pneu'} ${corrida.terminou ? 'fim' : ''}">${ordem.map((c) => {
       const ganho = c.largada - c.pos;
       let dir;
       if (c.fora) dir = `<span class="status-fora">${statusFora(c.motivoFora)}</span>`;

@@ -1843,3 +1843,8 @@ body.na-corrida .corrida > .coluna { padding: 16px; display: grid; gap: 16px; }
 body.na-corrida .recorde { margin-block: 0; }
 body.na-corrida .controles-corrida { margin-top: 0; }
 body.na-corrida .vivo-cab { padding-top: 2px; }
+
+/* Linhas com altura máxima: se a tela sobra, o espaço vira respiro entre os pilotos em vez de linhas gigantes */
+body.na-corrida #tabela { display: flex; flex-direction: column; }
+body.na-corrida #tabela .vivo-cab { flex: none; }
+body.na-corrida #tabela .ao-vivo { flex: 1; min-height: 0; height: auto; grid-auto-rows: minmax(0, 46px); align-content: space-between; }
