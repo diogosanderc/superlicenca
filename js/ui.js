@@ -2407,17 +2407,11 @@
           <button data-acao="play" id="btn-play"></button>
         </div>
         ${linhaRecorde()}
-        <div class="abas-corrida" role="tablist">
-          <button role="tab" data-acao="aba-corrida" data-aba="vivo" class="${tela.abaCorrida === 'voltas' ? '' : 'ativa'}" aria-selected="${tela.abaCorrida !== 'voltas'}">Classificação ao vivo</button>
-          <button role="tab" data-acao="aba-corrida" data-aba="voltas" class="${tela.abaCorrida === 'voltas' ? 'ativa' : ''}" aria-selected="${tela.abaCorrida === 'voltas'}">Volta a volta</button>
-        </div>
-        <div class="corrida-corpo">
-          <div class="tabela-ajustada" id="tabela" ${tela.abaCorrida === 'voltas' ? 'hidden' : ''}></div>
-          <div class="eventos eventos-aba" id="eventos" ${tela.abaCorrida === 'voltas' ? '' : 'hidden'}></div>
-        </div>
+        <div class="tabela-ajustada" id="tabela"></div>
       </section>
       <div class="coluna">
         ${cartao(Kart.monoposto() ? 'Seu carro' : 'Seu kart', `<div id="info-jogador" class="tiles tiles-4"></div>${corrida && corrida.compostos ? '<div id="pneu-corrida"></div>' : ''}`)}
+        ${cartao('Corrida', '<div class="eventos" id="eventos"></div>')}
       </div>
     </div>`;
   }
@@ -3358,13 +3352,6 @@
         estado.fds.sessao = 'corrida';
         ir({ nome: 'fds', pausado: false });
         break;
-      case 'aba-corrida': {
-        tela.abaCorrida = alvo.dataset.aba === 'voltas' ? 'voltas' : 'vivo';
-        document.getElementById('tabela').hidden = tela.abaCorrida === 'voltas';
-        document.getElementById('eventos').hidden = tela.abaCorrida !== 'voltas';
-        app.querySelectorAll('[data-acao="aba-corrida"]').forEach((b) => { const on = b.dataset.aba === tela.abaCorrida; b.classList.toggle('ativa', on); b.setAttribute('aria-selected', on); });
-        break;
-      }
       case 'play':
         if (corrida.terminou) { pensar(); return finalizarCorrida(); }
         tela.pausado = !tela.pausado;

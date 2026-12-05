@@ -642,8 +642,6 @@
     "DRS fechado": "DRS disabled",
     "Ver resultado": "See result",
     "Líder": "Leader",
-    "Classificação ao vivo": "Live leaderboard",
-    "Volta a volta": "Lap by lap",
     "Pneu": "Tyre",
     "Volta": "Lap",
     "Box pedido: chuva novo na próxima volta": "Pit requested: new wets next lap",
