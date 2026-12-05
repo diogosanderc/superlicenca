@@ -2390,13 +2390,16 @@
         ${cartao('Pneu', `${pneusVisuais(true)}${aviseGasto()}${dicaAmaciar()}${botoesComprarPneu()}`)}
         ${mudou ? `<div class="botoes-2"><button data-acao="desfazer-grid">${ic('repetir')}Acerto da classificação</button></div>` : ''}
       </div>
-      ${cartao('Grid', `<div class="tabela-ajustada"><table><tr><th>Pos</th><th>Piloto</th><th class="num opc">Tempo</th><th class="num">Dif.</th></tr>
+      ${cartao('Grid', `<div class="classificacao res res-grid"><div class="camp-cab"><span>Pos</span><span></span><span>Piloto</span><span class="c-tempo">Tempo</span><span>Dif.</span></div>
         ${ordem.map((q, i) => {
           const eqId = q.id === 'jogador' ? estado.equipeId : estado.rivais.find((r) => r.id === q.id).equipe;
           const eq = C.equipeBase(eqId);
-          return `<tr class="${q.id === 'jogador' ? 'jogador' : ''}"><td>${i + 1}</td><td class="nome"><span class="cor" style="background:${eq.cor}"></span>${esc(C.nomeDe(estado, q.id))}${q.id === 'jogador' ? capaceteMini() : ''}</td>
-            <td class="num opc">${tempoVolta(q.tempo)}</td><td class="num">${q.tempo > pole ? '+' + (q.tempo - pole).toFixed(3) : ''}</td></tr>`;
-        }).join('')}</table></div>`)}
+          return `<div class="camp-linha ${q.id === 'jogador' ? 'jogador' : ''}">
+            <span class="camp-pos ${i < 3 ? 'p' + (i + 1) : ''}"><b>${i + 1}</b></span><i class="camp-cor" style="background:${eq.cor}"></i>
+            <span class="camp-nome"><span>${nomeDestaque(C.nomeDe(estado, q.id))}${q.id === 'jogador' ? capaceteMini() : ''}</span><small>${esc(eq.nome)}</small></span>
+            <span class="res-tempo c-tempo">${tempoVolta(q.tempo)}</span>
+            <span class="camp-pts"><b>${q.tempo > pole ? '+' + (q.tempo - pole).toFixed(3) : 'Pole'}</b></span></div>`;
+        }).join('')}</div>`)}
     </div>`;
   }
 
@@ -2589,11 +2592,15 @@
         </section>
         ${r.diagnostico ? cartaoDiagnostico(r) : ''}
       </div>
-      ${cartao('Resultado', `<div class="tabela-ajustada"><table><tr><th>Pos</th><th>Piloto</th><th class="num">Dif.</th><th class="num">Pts</th></tr>
-        ${fds.classificacao.map((x) => `<tr class="${x.id === 'jogador' ? 'jogador' : ''} ${x.fora ? 'fora' : ''}">
-          <td>${x.fora ? 'NC' : x.pos}</td><td class="nome"><span class="cor" style="background:${C.equipeBase(x.equipe).cor}"></span>${esc(C.nomeDe(estado, x.id))}${x.id === 'jogador' ? capaceteMini() : ''}${x.pole ? ` <span class="marca-pv" title="Pole">P</span>` : ''}${x.voltaRapida ? ` <span class="marca-pv vr" title="Volta mais rápida">VR</span>` : ''}</td>
-          <td class="num">${x.fora ? 'Fora' : x.pos === 1 ? ic('bandeira') : '+' + x.dif.toFixed(1)}</td><td class="num"><b>${x.pontos || ''}</b></td></tr>`).join('')}
-        </table></div>`)}
+      ${cartao('Resultado', `<div class="classificacao res res-fim"><div class="camp-cab"><span>Pos</span><span></span><span>Piloto</span><span>Dif.</span><span>Pts</span></div>
+        ${fds.classificacao.map((x) => {
+          const eq = C.equipeBase(x.equipe);
+          return `<div class="camp-linha ${x.id === 'jogador' ? 'jogador' : ''} ${x.fora ? 'fora' : ''}">
+            <span class="camp-pos ${!x.fora && x.pos <= 3 ? 'p' + x.pos : ''}"><b>${x.fora ? 'NC' : x.pos}</b></span><i class="camp-cor" style="background:${eq.cor}"></i>
+            <span class="camp-nome"><span>${nomeDestaque(C.nomeDe(estado, x.id))}${x.id === 'jogador' ? capaceteMini() : ''}${x.pole ? ` <span class="marca-pv" title="Pole">P</span>` : ''}${x.voltaRapida ? ` <span class="marca-pv vr" title="Volta mais rápida">VR</span>` : ''}</span><small>${esc(eq.nome)}</small></span>
+            <span class="res-dif">${x.fora ? 'Fora' : x.pos === 1 ? ic('bandeira') : '+' + x.dif.toFixed(1)}</span>
+            <span class="camp-pts">${x.pontos ? `<b>${x.pontos}</b>` : ''}</span></div>`;
+        }).join('')}</div>`)}
     </div>`;
   }
 

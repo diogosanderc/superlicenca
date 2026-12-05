@@ -1893,3 +1893,23 @@ body.na-corrida .corrida > .painel { padding-top: calc(env(safe-area-inset-top, 
 .cal-comp { margin-top: 4px; }
 .cal-card .cal-dir { display: flex; gap: 6px; align-items: center; }
 .pos-mini.top { background: var(--ouro); color: #2a2100; }
+
+/* Tabelas de resultado (grid da classificação e resultado da corrida) no mesmo estilo */
+.res-grid .camp-cab, .res-grid .camp-linha { grid-template-columns: 30px 4px minmax(0, 1fr) 62px 74px; }
+.res-fim .camp-cab, .res-fim .camp-linha { grid-template-columns: 30px 4px minmax(0, 1fr) 54px 42px; }
+.res-fim .camp-cab span:nth-child(4), .res-grid .camp-cab span:nth-child(4), .res-grid .camp-cab span:nth-child(5), .res-fim .camp-cab span:nth-child(5) { text-align: right; }
+.res .camp-linha:nth-of-type(even) { background: #0f1218; }
+.res .camp-linha.jogador { background: linear-gradient(90deg, rgba(225, 6, 0, 0.30), rgba(225, 6, 0, 0.08) 72%); }
+.res .camp-linha.fora { opacity: 0.5; }
+.camp-pos.p1 b { color: var(--ouro); }
+.camp-pos.p2 b { color: #d6dbe6; }
+.camp-pos.p3 b { color: #d99a5b; }
+.res-tempo { text-align: right; font-size: 12px; color: #aeb5c4; font-variant-numeric: tabular-nums; }
+.res-dif { text-align: right; font-size: 13px; font-weight: 700; color: #eef0f5; font-variant-numeric: tabular-nums; }
+.res-dif .ico { width: 16px; height: 16px; }
+.res-grid .camp-pts b { min-width: 66px; font-size: 12.5px; }
+.res-fim .camp-pts b { min-width: 38px; background: rgba(255, 210, 74, 0.18); color: var(--ouro); }
+@media (max-width: 400px) {
+  .res-grid .c-tempo { display: none; }
+  .res-grid .camp-cab, .res-grid .camp-linha { grid-template-columns: 30px 4px minmax(0, 1fr) 74px; }
+}
