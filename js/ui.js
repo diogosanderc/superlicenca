@@ -2407,17 +2407,31 @@
           <button data-acao="play" id="btn-play"></button>
         </div>
         ${linhaRecorde()}
-        <div class="tabela-ajustada" id="tabela"></div>
+        <div class="abas-corrida" role="tablist">
+          <button role="tab" data-acao="aba-corrida" data-aba="vivo" class="${tela.abaCorrida === 'voltas' ? '' : 'ativa'}" aria-selected="${tela.abaCorrida !== 'voltas'}">Classificação ao vivo</button>
+          <button role="tab" data-acao="aba-corrida" data-aba="voltas" class="${tela.abaCorrida === 'voltas' ? 'ativa' : ''}" aria-selected="${tela.abaCorrida === 'voltas'}">Volta a volta</button>
+        </div>
+        <div class="corrida-corpo">
+          <div class="tabela-ajustada" id="tabela" ${tela.abaCorrida === 'voltas' ? 'hidden' : ''}></div>
+          <div class="eventos eventos-aba" id="eventos" ${tela.abaCorrida === 'voltas' ? '' : 'hidden'}></div>
+        </div>
       </section>
       <div class="coluna">
         ${cartao(Kart.monoposto() ? 'Seu carro' : 'Seu kart', `<div id="info-jogador" class="tiles tiles-4"></div>${corrida && corrida.compostos ? '<div id="pneu-corrida"></div>' : ''}`)}
-        ${cartao('Corrida', '<div class="eventos" id="eventos"></div>')}
       </div>
     </div>`;
   }
 
   const STATUS_FORA = { Acidente: 'Rodou', Quebra: 'Quebrou' };
   const statusFora = (motivo) => STATUS_FORA[motivo] || (motivo && (motivo.startsWith('Motor') || motivo === 'Superaquecimento') ? 'Motor' : 'Fora');
+
+  // "Vítor Penteado" -> ['Vítor', 'Penteado']: nome leve e sobrenome em destaque, como nas tabelas de corrida.
+  const nomeEmDois = (nome) => {
+    const p = String(nome).trim().split(/\s+/);
+    return p.length < 2 ? ['', p[0] || ''] : [p.slice(0, -1).join(' '), p[p.length - 1]];
+  };
+  // Selo do composto: anel quebrado com a letra (S macio, M médio, H duro, W chuva).
+  const seloPneu = (letra, cor) => `<svg class="selo-pneu" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="11" fill="none" stroke="${cor}" stroke-width="3" stroke-dasharray="26 8" transform="rotate(-70 14 14)"/><text x="14" y="18.7" text-anchor="middle" font-weight="800" font-size="12.5" fill="${cor}">${letra}</text></svg>`;
 
   function atualizarCorrida() {
     const ordem = corrida.carros.slice().sort((a, b) => a.pos - b.pos);
@@ -2431,12 +2445,14 @@
     document.getElementById('btn-play').classList.toggle('principal', corrida.terminou);
     // Com compostos (F2 e F1) ou pista molhada, cada linha mostra o pneu do carro: vermelho macio, amarelo médio, branco duro, azul chuva.
     const mostraPneu = !!corrida.compostos || !!corrida.molhado;
+    const LETRA_PNEU = { M: 'S', Md: 'M', D: 'H' };
     const bolaPneu = (c) => {
       if (!mostraPneu) return '';
       const cor = c.fora ? null : corrida.molhado ? '#2f8cff' : Engine.PNEUS[c.pneu] ? Engine.PNEUS[c.pneu].cor : null;
-      return `<span class="vivo-pneu">${cor ? `<span class="composto-bola micro" style="--cor:${cor}"></span>` : ''}</span>`;
+      return `<span class="vivo-pneu">${cor ? seloPneu(corrida.molhado ? 'W' : LETRA_PNEU[c.pneu] || '', cor) : ''}</span>`;
     };
-    document.getElementById('tabela').innerHTML = `<div class="ao-vivo ${mostraPneu ? 'com-pneu' : ''} ${corrida.terminou ? 'fim' : ''}">${ordem.map((c) => {
+    document.getElementById('tabela').innerHTML = `<div class="ao-vivo ${mostraPneu ? 'com-pneu' : 'sem-pneu'} ${corrida.terminou ? 'fim' : ''}">
+      <div class="vivo-cab"><span class="c-pos">Pos</span><span></span><span>Piloto</span>${mostraPneu ? '<span class="c-pneu">Pneu</span>' : ''}<span class="c-tempo">Volta</span><span></span><span class="c-dif">Dif.</span></div>${ordem.map((c) => {
       const ganho = c.largada - c.pos;
       let dir;
       if (c.fora) dir = `<span class="status-fora">${statusFora(c.motivoFora)}</span>`;
@@ -2444,13 +2460,13 @@
       else dir = `+${(c.tempo - lider.tempo).toFixed(1)}`;
       // Bandeirada: quando a corrida acaba, cada carro que terminou ganha a bandeirinha quadriculada, na ordem de chegada.
       if (corrida.terminou && !c.fora) dir += `<i class="bandeirinha" style="--d:${Math.min(3.2, 0.2 + Math.max(0, c.tempo - lider.tempo) * 0.09).toFixed(2)}s" aria-label="Chegou"></i>`;
+      const [prim, sob] = nomeEmDois(c.piloto.nome);
       return `<div class="vivo-linha ${c.jogador ? 'jogador' : ''} ${c.fora ? 'fora' : ''} ${estado.seguindo === c.id ? 'seguido' : ''}">
         <b class="vivo-pos">${c.pos}</b><i class="camp-cor" style="background:${c.equipe.cor}"></i>
-        <b class="vivo-sigla" ${c.jogador ? `style="background:${coresPiloto().capacete};color:${corClara(coresPiloto().capacete) ? '#111' : '#fff'}"` : ''}>${sigla(c.piloto.nome)}</b>
-        <span class="vivo-nome">${esc(c.piloto.nome)}</span>
+        <span class="vivo-id">${c.jogador ? `<b class="vivo-sigla" style="background:${coresPiloto().capacete};color:${corClara(coresPiloto().capacete) ? '#111' : '#fff'}">${sigla(c.piloto.nome)}</b>` : ''}${prim ? `<span class="vivo-prim">${esc(prim)}</span><span class="vivo-ini">${esc(prim.charAt(0))}.</span>` : ''}<b class="vivo-sob">${esc(sob)}</b></span>
         ${bolaPneu(c)}<span class="vivo-tempo ${c.ultimaVolta && c.ultimaVolta === melhorDaCorrida ? 'roxo' : ''}">${c.fora || !c.ultimaVolta ? '' : tempoVolta(c.ultimaVolta)}</span>
         <span class="vivo-ganho ${ganho > 0 ? 'dinheiro' : 'negativo'}">${ganho > 0 ? '▲' + ganho : ganho < 0 ? '▼' + -ganho : ''}</span>
-        <span class="vivo-dif">${dir}</span>
+        <span class="vivo-dif"><span class="gap-pilula ${c === lider ? 'lider' : ''}">${dir}</span></span>
       </div>`;
     }).join('')}</div>`;
     document.getElementById('eventos').innerHTML = corrida.eventos.slice().reverse().slice(0, 60)
@@ -3342,6 +3358,13 @@
         estado.fds.sessao = 'corrida';
         ir({ nome: 'fds', pausado: false });
         break;
+      case 'aba-corrida': {
+        tela.abaCorrida = alvo.dataset.aba === 'voltas' ? 'voltas' : 'vivo';
+        document.getElementById('tabela').hidden = tela.abaCorrida === 'voltas';
+        document.getElementById('eventos').hidden = tela.abaCorrida !== 'voltas';
+        app.querySelectorAll('[data-acao="aba-corrida"]').forEach((b) => { const on = b.dataset.aba === tela.abaCorrida; b.classList.toggle('ativa', on); b.setAttribute('aria-selected', on); });
+        break;
+      }
       case 'play':
         if (corrida.terminou) { pensar(); return finalizarCorrida(); }
         tela.pausado = !tela.pausado;

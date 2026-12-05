@@ -1723,3 +1723,97 @@ path.dica-calor { fill: none; stroke: #ff6b4a; stroke-width: 2; stroke-linecap: 
 .premium-msg { margin: 0; padding: 10px 12px; border-radius: 12px; background: rgba(255, 176, 32, 0.12); border: 1px solid rgba(255, 176, 32, 0.5); color: var(--alerta); font-weight: 600; font-size: 14px; }
 .premium-msg small { color: var(--fraco); font-weight: 500; }
 .toast { z-index: 80; }
+
+/* ---------- Corrida no estilo de tabela profissional ---------- */
+body.na-corrida { --linha-corrida: #12151c; }
+.corrida-titulo b { font-family: var(--fonte-titulo); font-style: italic; font-weight: 800; font-size: 26px; letter-spacing: -0.3px; }
+.corrida-titulo .fraco { font-size: 12px; font-weight: 700; letter-spacing: 1.6px; text-transform: uppercase; }
+.abas-corrida { display: flex; margin: 8px -16px 0; background: #f4f1ec; }
+.abas-corrida button { flex: 1; position: relative; border: 0; border-radius: 0; background: transparent; box-shadow: none; padding: 11px 4px 9px; min-height: 0;
+  font-size: 14px; font-weight: 600; color: #4b5160; letter-spacing: 0.2px; }
+.abas-corrida button.ativa { color: #1b1d22; font-weight: 700; }
+.abas-corrida button.ativa::after { content: ''; position: absolute; left: 14%; right: 14%; bottom: 0; height: 4px; background: var(--destaque); }
+.abas-corrida button + button::before { content: ''; position: absolute; left: 0; top: 12px; bottom: 12px; width: 1px; background: #cfcac2; }
+.corrida-corpo { display: flex; flex-direction: column; min-height: 0; flex: 1; }
+.corrida-corpo > [hidden] { display: none; }
+.eventos-aba { overflow-y: auto; padding: 8px 2px; }
+body.na-corrida .corrida-corpo { flex: 1; min-height: 0; }
+body.na-corrida #tabela { flex: 1; min-height: 0; }
+body.na-corrida .eventos-aba { flex: 1; min-height: 0; }
+
+.ao-vivo { gap: 2px; }
+.vivo-cab, .vivo-linha { display: grid; grid-template-columns: 24px 4px minmax(0, 1fr) 24px 52px 26px auto; align-items: center; column-gap: 6px; }
+.ao-vivo.com-pneu .vivo-linha, .ao-vivo .vivo-linha { grid-template-columns: 24px 4px minmax(0, 1fr) 24px 52px 26px auto; gap: 0 6px; }
+.vivo-cab { font-size: 10px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: var(--fraco); padding: 2px 8px 4px; }
+.vivo-cab .c-pos { text-align: right; }
+.vivo-cab .c-pneu { text-align: center; }
+.vivo-cab .c-tempo, .vivo-cab .c-dif { text-align: right; }
+.vivo-linha { background: var(--linha-corrida, #12151c); border: 0; border-radius: 10px; padding: 0 8px; }
+.vivo-linha:nth-child(even) { background: #0f1218; }
+.vivo-linha + .vivo-linha { border-top: 0; }
+.vivo-linha .camp-cor { height: 70%; max-height: 28px; }
+.vivo-pos { font-family: var(--fonte-titulo); font-style: italic; font-weight: 800; font-size: 17px; text-align: right; }
+.vivo-id { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 14px; line-height: 1.1; }
+.vivo-prim { color: #c9cfdc; font-weight: 400; }
+.vivo-sob { font-family: var(--fonte-titulo); font-style: italic; font-weight: 800; letter-spacing: 0.3px; text-transform: uppercase; font-size: 13.5px; }
+.vivo-id .vivo-sigla { display: inline-block; font-family: var(--fonte); font-style: normal; font-size: 9.5px; font-weight: 800; letter-spacing: 0.8px; border-radius: 4px; padding: 1px 5px; margin-right: 6px; vertical-align: 1px; }
+.vivo-pneu { display: grid; place-items: center; }
+.selo-pneu { width: 22px; height: 22px; display: block; }
+.vivo-tempo { font-size: 12px; color: #aeb5c4; text-align: right; }
+.vivo-tempo.roxo { color: #c58bff; font-weight: 700; }
+.vivo-ganho { font-size: 10px; font-weight: 800; text-align: center; }
+.vivo-dif { text-align: right; min-width: 0; white-space: nowrap; }
+.ao-vivo.fim .vivo-dif { min-width: 0; }
+.gap-pilula { display: inline-block; min-width: 54px; text-align: center; background: #232834; border-radius: 999px; font-size: 12px; font-weight: 700; padding: 3px 9px; font-variant-numeric: tabular-nums; color: #eef0f5; }
+.gap-pilula.lider { background: #2c3240; }
+.gap-pilula .fraco { color: #eef0f5; font-weight: 700; }
+.vivo-linha.jogador { background: linear-gradient(90deg, rgba(225, 6, 0, 0.30), rgba(225, 6, 0, 0.08) 72%); box-shadow: inset 0 0 0 1.5px rgba(255, 70, 60, 0.75); }
+.vivo-linha.jogador .vivo-sigla { padding-block: 1px; line-height: 1.2; }
+.vivo-linha.seguido { box-shadow: inset 0 0 0 1.5px rgba(255, 176, 32, 0.7); }
+body.na-corrida .vivo-linha { font-size: 14px; }
+@media (max-height: 760px) {
+  body.na-corrida .vivo-linha { font-size: 13px; }
+  .selo-pneu { width: 19px; height: 19px; }
+  .gap-pilula { padding: 2px 8px; font-size: 11.5px; }
+}
+@media (max-width: 380px) {
+  .vivo-tempo { display: none; }
+  .vivo-cab, .vivo-linha, .ao-vivo.com-pneu .vivo-linha, .ao-vivo .vivo-linha { grid-template-columns: 22px 4px minmax(0, 1fr) 24px 26px auto; }
+  .vivo-cab .c-tempo { display: none; }
+  .ao-vivo.sem-pneu .vivo-cab, .ao-vivo.sem-pneu .vivo-linha { grid-template-columns: 22px 4px minmax(0, 1fr) 26px auto; }
+}
+@media (max-height: 700px) {
+  body.na-corrida .recorde { display: none; }
+  body.na-corrida .corrida-titulo b { font-size: 18px; }
+  body.na-corrida .volta-grande b { font-size: 22px; }
+  body.na-corrida .abas-corrida button { padding: 6px 4px 5px; font-size: 13px; }
+  body.na-corrida .vivo-linha { font-size: 12.5px; }
+  body.na-corrida .vivo-sob { font-size: 12.5px; }
+  body.na-corrida .vivo-pos { font-size: 14px; }
+  body.na-corrida .gap-pilula { font-size: 11px; padding: 0 7px; min-width: 46px; line-height: 1.4; }
+  .selo-pneu { width: 16px; height: 16px; }
+}
+
+/* ajustes: kart sem coluna de pneu, nome com inicial em telas estreitas e cabeçalho compacto para caber os 20 a 22 carros */
+.ao-vivo.sem-pneu .vivo-cab, .ao-vivo.sem-pneu .vivo-linha { grid-template-columns: 24px 4px minmax(0, 1fr) 52px 26px auto; }
+.vivo-id { display: flex; align-items: baseline; gap: 5px; }
+.vivo-id > * { flex: none; }
+.vivo-prim, .vivo-ini { color: #c9cfdc; font-weight: 400; }
+.vivo-prim { min-width: 0; flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; }
+.vivo-ini { display: none; }
+.vivo-sob { min-width: 0; flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 420px) { .vivo-prim { display: none; } .vivo-ini { display: inline; } }
+body.na-corrida .corrida > .painel { padding-block: 10px; }
+body.na-corrida .corrida-titulo { margin-bottom: 2px; }
+body.na-corrida .corrida-titulo b { font-size: 22px; }
+body.na-corrida .controles-corrida { flex-wrap: nowrap; gap: 8px; }
+body.na-corrida .volta-grande b { font-size: 26px; }
+body.na-corrida #btn-play { padding: 0; width: 40px; height: 40px; min-height: 0; border-radius: 50%; display: grid; place-items: center; }
+body.na-corrida #btn-play.principal { width: auto; padding: 0 16px; border-radius: 999px; }
+body.na-corrida .abas-corrida { margin-top: 6px; }
+body.na-corrida .abas-corrida button { padding: 8px 4px 7px; font-size: 13.5px; }
+body.na-corrida .recorde { margin-block: 4px; padding: 4px 10px; }
+body.na-corrida .vivo-cab { padding-block: 4px 3px; }
+body.na-corrida .gap-pilula { padding-block: 1px; line-height: 1.35; }
+@media (max-width: 380px) { .ao-vivo.sem-pneu .vivo-cab, .ao-vivo.sem-pneu .vivo-linha { grid-template-columns: 22px 4px minmax(0, 1fr) 26px auto; } }
+@media (max-height: 700px) { body.na-corrida .corrida > .painel { padding-block: 6px; } body.na-corrida #btn-play { width: 34px; height: 34px; } body.na-corrida .ao-vivo { gap: 1px; } body.na-corrida .controles-corrida { margin-top: -4px; } body.na-corrida .abas-corrida { margin-top: 2px; } }
