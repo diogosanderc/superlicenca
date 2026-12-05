@@ -2403,8 +2403,7 @@
       <section class="painel">
         ${pista ? `<div class="corrida-titulo"><b>${esc(pista.nome)}</b><span class="fraco">${corrida && corrida.sprint ? 'Sprint' : 'Corrida'}</span></div>` : ''}
         <div class="controles-corrida">
-          <span id="volta" class="volta-grande"></span><span id="clima-corrida"></span><span class="espaco"></span>
-          <button data-acao="play" id="btn-play"></button>
+          <span id="volta" class="volta-grande"></span><span class="barra-volta" aria-hidden="true"><i id="barra-volta"></i></span><button data-acao="play" id="btn-play"></button><span id="clima-corrida"></span>
         </div>
         ${linhaRecorde()}
         <div class="tabela-ajustada" id="tabela"></div>
@@ -2431,7 +2430,8 @@
     const ordem = corrida.carros.slice().sort((a, b) => a.pos - b.pos);
     const lider = ordem[0];
     const melhorDaCorrida = Math.min(...corrida.carros.map((c) => c.melhorVolta || Infinity));
-    document.getElementById('volta').innerHTML = corrida.volta === 0 ? 'GRID' : `VOLTA <b>${corrida.volta}<span>/${corrida.totalVoltas}</span></b>`;
+    document.getElementById('volta').innerHTML = corrida.volta === 0 ? '<b class="grid-txt">GRID</b>' : `<small>VOLTA</small><b>${corrida.volta}<span>/${corrida.totalVoltas}</span></b>`;
+    document.getElementById('barra-volta').style.width = `${Math.min(100, Math.round((corrida.volta / corrida.totalVoltas) * 100))}%`;
     document.getElementById('clima-corrida').innerHTML = (corrida.safetyCar > 0 ? chip(`${ic('alerta')}Safety car`, 'chip-sc') : '') + (corrida.molhado ? chip(`${ic('chuva')}Molhado`, 'chip-azul') : '')
       + (corrida.drs ? chip(corrida.drsAtivo ? 'DRS liberado' : 'DRS fechado', corrida.drsAtivo ? 'chip-dinheiro' : '') : '')
       + chipPneuTopo();
@@ -2457,7 +2457,7 @@
       const [prim, sob] = nomeEmDois(c.piloto.nome);
       return `<div class="vivo-linha ${c.jogador ? 'jogador' : ''} ${c.fora ? 'fora' : ''} ${estado.seguindo === c.id ? 'seguido' : ''}">
         <b class="vivo-pos">${c.pos}</b><i class="camp-cor" style="background:${c.equipe.cor}"></i>
-        <span class="vivo-id">${c.jogador ? `<b class="vivo-sigla" style="background:${coresPiloto().capacete};color:${corClara(coresPiloto().capacete) ? '#111' : '#fff'}">${sigla(c.piloto.nome)}</b>` : ''}${prim ? `<span class="vivo-prim">${esc(prim)}</span><span class="vivo-ini">${esc(prim.charAt(0))}.</span>` : ''}<b class="vivo-sob">${esc(sob)}</b></span>
+        <span class="vivo-id">${c.jogador ? `<b class="vivo-sigla" style="background:${coresPiloto().capacete};color:${corClara(coresPiloto().capacete) ? '#111' : '#fff'}">${sigla(c.piloto.nome)}</b>` : ''}${prim ? `<span class="vivo-prim">${esc(prim)}</span><span class="vivo-ini">${esc(prim.charAt(0))}.</span>` : ''}<b class="vivo-sob">${esc(sob)}</b><b class="vivo-sob3">${esc(Array.from(sob).slice(0, 3).join(''))}</b></span>
         ${bolaPneu(c)}<span class="vivo-tempo ${c.ultimaVolta && c.ultimaVolta === melhorDaCorrida ? 'roxo' : ''}">${c.fora || !c.ultimaVolta ? '' : tempoVolta(c.ultimaVolta)}</span>
         <span class="vivo-ganho ${ganho > 0 ? 'dinheiro' : 'negativo'}">${ganho > 0 ? '▲' + ganho : ganho < 0 ? '▼' + -ganho : ''}</span>
         <span class="vivo-dif"><span class="gap-pilula ${c === lider ? 'lider' : ''}">${dir}</span></span>
