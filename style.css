@@ -1848,3 +1848,11 @@ body.na-corrida .vivo-cab { padding-top: 2px; }
 body.na-corrida #tabela { display: flex; flex-direction: column; }
 body.na-corrida #tabela .vivo-cab { flex: none; }
 body.na-corrida #tabela .ao-vivo { flex: 1; min-height: 0; height: auto; grid-auto-rows: minmax(0, 46px); align-content: space-between; }
+
+/* Respiro no alto: o texto não encosta na borda da tela (somado à área segura do notch/ilha) */
+:root { --respiro-topo: 14px; }
+body.sem-topo { padding-top: calc(env(safe-area-inset-top, 0px) + var(--respiro-topo)); }
+.abertura { min-height: calc(100vh - 2 * var(--espaco) - env(safe-area-inset-top, 0px) - var(--respiro-topo));
+  min-height: calc(100dvh - 2 * var(--espaco) - env(safe-area-inset-top, 0px) - var(--respiro-topo)); }
+body.na-corrida { padding-top: 0; }
+body.na-corrida .corrida > .painel { padding-top: calc(env(safe-area-inset-top, 0px) + 22px); }
