@@ -2411,6 +2411,7 @@
           <span id="volta" class="volta-grande"></span><span class="barra-volta" aria-hidden="true"><i id="barra-volta"></i></span><button data-acao="play" id="btn-play"></button><span id="clima-corrida"></span>
         </div>
         ${linhaRecorde()}
+        <div class="modos-corrida" id="modos-corrida"></div>
         <div class="tabela-ajustada" id="tabela"></div>
       </section>
       <div class="coluna">
@@ -2481,6 +2482,45 @@
       ? tile('Fora', statusFora(eu.motivoFora), 'negativo')
       : `${tile('Posição', `P${eu.pos}`)}${tile('Largou', `P${eu.largada}`)}${tile('Ganhou', ganhou > 0 ? `▲${ganhou}` : ganhou < 0 ? `▼${-ganhou}` : '—', ganhou > 0 ? 'dinheiro' : ganhou < 0 ? 'negativo' : '')}${pneuTile}`;
     avisosDaCorrida(eu);
+    desenharModos(eu);
+  }
+
+  // Decisões do jogador durante a prova: ritmo (atacar, normal, poupar) e, na F2 e na F1, "Box agora".
+  function desenharModos(eu) {
+    const el = document.getElementById('modos-corrida');
+    if (!el) return;
+    if (corrida.terminou || eu.fora) { el.innerHTML = ''; return; }
+    const modo = eu.modo || 'normal';
+    const botao = (id, rotulo, dica) => `<button class="modo ${modo === id ? 'ativo' : ''} m-${id}" data-acao="modo-corrida" data-modo="${id}" aria-pressed="${modo === id}" aria-label="${rotulo}: ${dica}">${rotulo}</button>`;
+    el.innerHTML = `<div class="modos-seg" role="group" aria-label="Ritmo">${botao('atacar', 'Atacar', 'mais rápido, gasta mais o pneu e arrisca mais')}${botao('normal', 'Normal', 'ritmo equilibrado')}${botao('poupar', 'Poupar', 'mais lento, poupa o pneu e arrisca menos')}</div>`
+      + (!corrida.semBox ? `<button class="modo-box" data-acao="abrir-box">${ic('pneu')}Box</button>` : '');
+  }
+
+  // Folha do "Box agora": escolhe o composto entre os jogos novos do estoque; a corrida fica pausada enquanto a folha está aberta.
+  function abrirBoxAgora() {
+    const eu = corrida.carros.find((c) => c.jogador);
+    if (!eu || eu.fora || corrida.terminou) return;
+    const restantes = Math.max(0, corrida.totalVoltas - corrida.volta);
+    const linhas = Engine.ORDEM_PNEUS.map((k) => {
+      const p = Engine.PNEUS[k];
+      const livres = corrida.jogosLivres ? corrida.jogosLivres(C.TIPO_DO_COMPOSTO[k]) : 0;
+      const dura = Math.max(1, Math.floor((p.vida * 0.9) / Math.max(0.3, corrida.pista.desgaste)));
+      const letra = { M: 'S', Md: 'M', D: 'H' }[k];
+      return `<button class="compra box-op" data-acao="box-agora" data-pneu="${k}" ${livres ? '' : 'disabled'}><b>${seloPneu(letra, p.cor)}${p.nome}</b><span>${livres ? `${livres} ${livres > 1 ? 'jogos novos' : 'jogo novo'} · dura cerca de ${Math.min(dura, Math.max(restantes, 1))} voltas` : 'Sem jogo novo no estoque'}</span></button>`;
+    }).join('');
+    const pausaAntes = tela.pausado;
+    tela.pausadoAntesBox = pausaAntes;
+    tela.pausado = true; clearInterval(timer); timer = null; atualizarCorrida();
+    app.insertAdjacentHTML('beforeend', `<div class="folha-fundo" id="folha-box" data-acao-fundo="fechar-box"><div class="folha folha-neutra" role="dialog" aria-modal="true" aria-labelledby="box-titulo">
+      <h3 id="box-titulo">Box agora</h3><p class="fraco">A equipe troca os pneus na próxima volta. Escolha o composto.</p>
+      ${linhas}<button data-acao="fechar-box">Voltar à corrida</button></div></div>`);
+  }
+  function fecharBoxAgora(retomar = true) {
+    const f = document.getElementById('folha-box');
+    if (f) f.remove();
+    if (retomar && tela.pausadoAntesBox === false && corrida && !corrida.terminou) { tela.pausado = false; iniciarTimer(); }
+    tela.pausadoAntesBox = null;
+    atualizarCorrida();
   }
 
   // Resumo do pneu no alto da corrida (a lista de pilotos é longa e o cartão completo fica lá embaixo).
@@ -3364,6 +3404,26 @@
         estado.fds.sessao = 'corrida';
         ir({ nome: 'fds', pausado: false });
         break;
+      case 'modo-corrida': {
+        const eu = corrida.carros.find((c) => c.jogador);
+        if (eu && !eu.fora && !corrida.terminou) { eu.modo = ['atacar', 'poupar'].includes(alvo.dataset.modo) ? alvo.dataset.modo : 'normal'; desenharModos(eu); }
+        break;
+      }
+      case 'abrir-box':
+        abrirBoxAgora();
+        break;
+      case 'fechar-box':
+        fecharBoxAgora(true);
+        break;
+      case 'box-agora': {
+        const eu = corrida.carros.find((c) => c.jogador);
+        if (eu && !eu.fora && !corrida.terminou) {
+          eu.boxPedido = alvo.dataset.pneu;
+          Engine.registrar(corrida, 'Box pedido: entra na próxima volta', 'box', eu.id);
+        }
+        fecharBoxAgora(true);
+        break;
+      }
       case 'play':
         if (corrida.terminou) { pensar(); return finalizarCorrida(); }
         tela.pausado = !tela.pausado;

@@ -1972,3 +1972,20 @@ body.na-corrida .toast { top: auto; bottom: calc(14px + env(safe-area-inset-bott
 .noticia-link .noticia-quando, .noticia-link b { grid-column: 1; }
 .noticia-link .ico { grid-column: 2; grid-row: 1 / span 2; color: var(--fraco); }
 .marca-pv { margin-right: 4px; }
+
+/* Decisões durante a corrida: ritmo e box */
+.modos-corrida { display: flex; gap: 8px; align-items: stretch; margin: 2px 0 4px; }
+.modos-corrida:empty { display: none; }
+.modos-seg { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); background: #12151c; border: 1px solid #1d222c; border-radius: 12px; padding: 3px; gap: 3px; }
+.modo { border: 0; background: transparent; box-shadow: none; color: var(--fraco); font-weight: 700; font-size: 13px; padding: 8px 4px; min-height: 36px; border-radius: 9px; }
+.modo.ativo { color: #fff; }
+.modo.ativo.m-atacar { background: var(--destaque); }
+.modo.ativo.m-normal { background: #2c3240; }
+.modo.ativo.m-poupar { background: #1f6f4a; }
+.modo-box { display: flex; align-items: center; gap: 6px; padding: 0 14px; min-height: 42px; border-radius: 12px; background: #ffd24a; color: #2a2100; font-weight: 800; border: 0; }
+.modo-box .ico { width: 16px; height: 16px; }
+.box-op { display: grid; gap: 2px; text-align: left; }
+.box-op b { display: flex; align-items: center; gap: 8px; }
+.box-op .selo-pneu { width: 22px; height: 22px; }
+body.na-corrida .modos-corrida { margin: 0 0 2px; }
+@media (max-height: 700px) { .modo { min-height: 30px; padding: 5px 2px; font-size: 12px; } .modo-box { min-height: 36px; } }

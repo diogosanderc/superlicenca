@@ -14,9 +14,9 @@
   const ORDEM_PNEUS = ['M', 'Md', 'D'];
 
   const MODOS = {
-    atacar: { nome: 'Atacar', ritmo: -0.25, pneu: 1.35, risco: 1.6 },
+    atacar: { nome: 'Atacar', ritmo: -0.6, pneu: 1.6, risco: 1.5 },
     normal: { nome: 'Normal', ritmo: 0, pneu: 1, risco: 1 },
-    poupar: { nome: 'Poupar', ritmo: 0.3, pneu: 0.7, risco: 0.6 },
+    poupar: { nome: 'Poupar', ritmo: 0.7, pneu: 0.65, risco: 0.85 },
   };
 
   const PONTOS = [25, 18, 15, 12, 10, 8, 6, 4, 2, 1];
