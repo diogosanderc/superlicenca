@@ -2442,6 +2442,8 @@
   const statusFora = (motivo) => STATUS_FORA[motivo] || (motivo && (motivo.startsWith('Motor') || motivo === 'Superaquecimento') ? 'Motor' : 'Fora');
 
   // "Vítor Penteado" -> ['Vítor', 'Penteado']: nome leve e sobrenome em destaque, como nas tabelas de corrida.
+  // Só as 3 primeiras letras do sobrenome ('Diogo Sander' vira 'SAN').
+  const sob3 = (nome) => Array.from(nomeEmDois(nome)[1]).slice(0, 3).join('').toUpperCase();
   const nomeEmDois = (nome) => {
     const p = String(nome).trim().split(/\s+/);
     return p.length < 2 ? ['', p[0] || ''] : [p.slice(0, -1).join(' '), p[p.length - 1]];
@@ -2481,7 +2483,7 @@
       const [prim, sob] = nomeEmDois(c.piloto.nome);
       return `<div class="vivo-linha ${c.jogador ? 'jogador' : ''} ${c.fora ? 'fora' : ''} ${estado.seguindo === c.id ? 'seguido' : ''}">
         <b class="vivo-pos">${c.pos}</b><i class="camp-cor" style="background:${c.equipe.cor}"></i>
-        <span class="vivo-id">${c.jogador ? `<b class="vivo-sigla" style="background:${coresPiloto().capacete};color:${corClara(coresPiloto().capacete) ? '#111' : '#fff'}">${sigla(c.piloto.nome)}</b>` : ''}${prim ? `<span class="vivo-prim">${esc(prim)}</span><span class="vivo-ini">${esc(prim.charAt(0))}.</span>` : ''}<b class="vivo-sob">${esc(sob)}</b><b class="vivo-sob3">${esc(Array.from(sob).slice(0, 3).join(''))}</b></span>
+        <span class="vivo-id">${c.jogador ? `<b class="vivo-sigla" style="background:${coresPiloto().capacete};color:${corClara(coresPiloto().capacete) ? '#111' : '#fff'}">${esc(sob3(c.piloto.nome))}</b>` : `<b class="vivo-sob3">${esc(sob3(c.piloto.nome))}</b>`}</span>
         ${bolaPneu(c)}<span class="vivo-tempo ${c.ultimaVolta && c.ultimaVolta === melhorDaCorrida ? 'roxo' : ''}">${c.fora || !c.ultimaVolta ? '' : tempoVolta(c.ultimaVolta)}</span>
         <span class="vivo-ganho ${ganho > 0 ? 'dinheiro' : 'negativo'}">${ganho > 0 ? '▲' + ganho : ganho < 0 ? '▼' + -ganho : ''}</span>
         <span class="vivo-dif"><span class="gap-pilula ${c === lider ? 'lider' : ''}">${dir}</span></span>

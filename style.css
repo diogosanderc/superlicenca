@@ -1997,3 +1997,7 @@ body.na-corrida .modos-corrida { margin: 0 0 2px; }
 .atalhos-fds { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 46px); z-index: 12; display: flex; gap: 6px; padding: 6px; margin: 0 0 8px; background: rgba(11, 13, 18, 0.92); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border: 1px solid #1d222c; border-radius: 12px; }
 .atalhos-fds button { flex: 1; border: 0; background: transparent; box-shadow: none; color: var(--fraco); font-weight: 700; font-size: 13px; padding: 7px 4px; min-height: 0; border-radius: 9px; }
 .atalhos-fds button.ativo { background: #2c3240; color: #fff; }
+
+/* Corrida: só as 3 letras do sobrenome, em qualquer tela */
+.vivo-sob3 { display: inline; font-size: 15px; letter-spacing: 0.6px; }
+.vivo-id .vivo-sigla { font-size: 13px; letter-spacing: 0.8px; padding: 1px 8px; margin-right: 0; border-radius: 6px; }
