@@ -1842,7 +1842,7 @@
       caderno: painelCaderno,
       noticias: () => cartao('Notícias', `<div class="noticias">${estado.noticias.map((n) => {
         const ponto = noticiaNova(n) ? '<i class="noticia-ponto" aria-label="nova"></i>' : '';
-        const corpo = `<b>${esc(textoNoticia(n.texto))}</b><small>${quando(n)}</small>`;
+        const corpo = `<small class="noticia-quando">${quando(n)}</small><b>${esc(textoNoticia(n.texto))}</b>`;
         const d = destinoNoticia(n.texto);
         return d ? `<button class="noticia noticia-link ${noticiaNova(n) ? 'nova' : 'lida'}" data-acao="abrir-noticia" data-aba="${d.aba}" data-sel="${d.sel}" ${d.proposta ? `data-proposta-abrir="${d.proposta}"` : ''}>${ponto}${corpo}${icone('seta')}</button>`
           : `<article class="noticia ${noticiaNova(n) ? 'nova' : 'lida'}">${ponto}${corpo}</article>`;
@@ -2597,7 +2597,7 @@
           const eq = C.equipeBase(x.equipe);
           return `<div class="camp-linha ${x.id === 'jogador' ? 'jogador' : ''} ${x.fora ? 'fora' : ''}">
             <span class="camp-pos ${!x.fora && x.pos <= 3 ? 'p' + x.pos : ''}"><b>${x.fora ? 'NC' : x.pos}</b></span><i class="camp-cor" style="background:${eq.cor}"></i>
-            <span class="camp-nome"><span>${nomeDestaque(C.nomeDe(estado, x.id))}${x.id === 'jogador' ? capaceteMini() : ''}${x.pole ? ` <span class="marca-pv" title="Pole">P</span>` : ''}${x.voltaRapida ? ` <span class="marca-pv vr" title="Volta mais rápida">VR</span>` : ''}</span><small>${esc(eq.nome)}</small></span>
+            <span class="camp-nome"><span>${nomeDestaque(C.nomeDe(estado, x.id))}${x.id === 'jogador' ? capaceteMini() : ''}</span><small>${x.pole ? `<span class="marca-pv" title="Pole">P</span>` : ''}${x.voltaRapida ? `<span class="marca-pv vr" title="Volta mais rápida">VR</span>` : ''}${esc(eq.nome)}</small></span>
             <span class="res-dif">${x.fora ? 'Fora' : x.pos === 1 ? ic('bandeira') : '+' + x.dif.toFixed(1)}</span>
             <span class="camp-pts">${x.pontos ? `<b>${x.pontos}</b>` : ''}</span></div>`;
         }).join('')}</div>`)}

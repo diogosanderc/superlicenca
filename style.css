@@ -1947,3 +1947,28 @@ body.na-corrida .corrida > .painel { padding-top: calc(env(safe-area-inset-top, 
 .fim-hero.campeao .fim-pos { font-size: 92px; }
 .fim-podio .p1.eu { box-shadow: inset 0 0 0 1.5px rgba(255, 210, 74, 0.8); }
 .galeria .fim-pos { font-size: 84px; }
+
+/* ---------- Aviso (toast): fica no topo, abaixo da área segura, para não cobrir tabelas e botões ---------- */
+.toast { bottom: auto; top: calc(env(safe-area-inset-top, 0px) + 10px); padding: 9px 16px; font-size: 14px; border-radius: 12px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5); max-width: calc(100% - 24px); z-index: 80; animation: toast-desce 0.22s ease-out; }
+@keyframes toast-desce { from { opacity: 0; transform: translate(-50%, -12px); } to { opacity: 1; transform: translate(-50%, 0); } }
+/* na corrida o topo é o nome da pista e as voltas: o aviso desce para a base, bem curto */
+body.na-corrida .toast { top: auto; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); padding: 7px 14px; font-size: 13px; animation: none; }
+
+/* ---------- Abas do paddock no mesmo estilo (cartões escuros, títulos pequenos, valores em pílula) ---------- */
+.grade > .painel, .coluna > .painel { background: linear-gradient(180deg, #12151c, #0f1218); border: 1px solid #1d222c; border-radius: 16px; box-shadow: none; }
+.grade > .painel .cartao-topo h3, .coluna > .painel .cartao-topo h3 { font-size: 11px; font-weight: 700; letter-spacing: 1.8px; text-transform: uppercase; color: var(--fraco); }
+.barra { grid-template-columns: 112px minmax(0, 1fr) 40px; gap: 10px; min-height: 30px; }
+.barra .trilho { height: 6px; background: #232834; }
+.barra .trilho i { background: linear-gradient(90deg, var(--destaque), #ff6a4d); }
+.barra b { justify-self: end; min-width: 34px; text-align: center; background: #232834; border-radius: 999px; font-size: 13px; padding: 2px 8px; }
+.noticias { gap: 8px; }
+.noticia { border: 1px solid #1d222c; border-radius: 14px; background: #12151c; padding: 12px 14px; gap: 4px; }
+.noticia + .noticia, .noticia:first-child { border-top: 1px solid #1d222c; }
+.noticia.nova { border-left: 4px solid var(--destaque); padding-left: 12px; padding-right: 24px; background: linear-gradient(90deg, rgba(225, 6, 0, 0.12), #12151c 60%); }
+.noticia.lida { opacity: 0.7; }
+.noticia-quando { order: -1; font-size: 10.5px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; color: var(--fraco); }
+.noticia b { font-weight: 600; line-height: 1.3; font-size: 15px; }
+.noticia-link { text-align: left; width: 100%; cursor: pointer; grid-template-columns: 1fr auto; align-items: center; }
+.noticia-link .noticia-quando, .noticia-link b { grid-column: 1; }
+.noticia-link .ico { grid-column: 2; grid-row: 1 / span 2; color: var(--fraco); }
+.marca-pv { margin-right: 4px; }
