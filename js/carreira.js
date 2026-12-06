@@ -715,6 +715,43 @@
     return { ok: true };
   }
 
+  // Ajuda da equipe: sem dinheiro para os pneus que faltam, uma vez por temporada ela empresta jogos usados (desgaste de ~40%)
+  // para a etapa não ficar bloqueada. O que falta vem do mesmo critério que bloqueia a corrida.
+  function faltaParaCorrer(estado) {
+    const falta = [];
+    const sim = estado.pneus.map((p) => p.tipo);
+    let guarda = 0;
+    const tem = (t) => sim.includes(t);
+    while (guarda++ < 6) {
+      const probe = { ...estado, pneus: sim.map((t, i) => ({ id: 'sim' + i, tipo: t, uso: 0 })) };
+      if (!estoqueImpede(probe)) break;
+      const secos = ['slick', 'medio', 'duro'];
+      const secoFalta = compostoUnico(estado) ? [compostoDaEtapa(estado)].filter((t) => !tem(t)) : secos.filter((t) => !tem(t));
+      const proximo = secoFalta.length && (compostoUnico(estado) ? !tem(compostoDaEtapa(estado)) : secos.filter(tem).length < compostosMinimos(estado)) ? secoFalta[0] : !tem('chuva') ? 'chuva' : null;
+      if (!proximo) break;
+      sim.push(proximo); falta.push(proximo);
+    }
+    return falta;
+  }
+  function podeAjudaPneus(estado) {
+    if (estado.ajudaPneus === estado.ano || estado.fase === 'fds') return false;
+    const falta = faltaParaCorrer(estado);
+    if (!falta.length) return false;
+    const custo = falta.reduce((t, k) => t + Math.round(Kart.PNEUS_KART[k].preco * custoPneu(estado)), 0);
+    return estado.dinheiro < custo;
+  }
+  function ajudaPneus(estado) {
+    if (!podeAjudaPneus(estado)) return { ok: false, erro: 'Sem ajuda disponível agora.' };
+    for (const t of faltaParaCorrer(estado)) {
+      if (estado.pneus.length >= espacoPneus(estado)) break;
+      comprarPneu(estado, t, true);
+      const novo = estado.pneus.filter((p) => p.tipo === t && p.uso < 1).pop();
+      if (novo) novo.uso = 6;
+    }
+    estado.ajudaPneus = estado.ano;
+    return { ok: true };
+  }
+
   // Repor estoque (oficina): compra o que falta para o próximo fim de semana. Da F3 em diante, um jogo de
   // cada tipo que faltar; em toda categoria, um seco novo para classificar e um de chuva se não houver.
   function reporEstoque(estado) {
@@ -1486,12 +1523,14 @@
   }
 
   // O que o mecânico (se estiver trabalhando no treino) diz depois de uma saída.
-  function dicaDaSaida(estado, e, pista, cond, tipoPneu, rnd) {
+  function dicaDaSaida(estado, e, pista, cond, tipoPneu, rnd, saida) {
     if (!mecanicoAtivo(estado)) return null;
     const info = MECANICOS[mecanicoDoFds(estado.fds).tipo];
     if (info.faz === 'palpite') return Kart.dicaMecanico(e, info.qualidade, rnd);
     const { itens } = Kart.analiseTecnica(estado.fds.setup, pista, cond, tipoPneu, info.qualidade, rnd);
     if (!itens.length) return 'Mecânico: não mexe em nada, está no ponto.';
+    // O mecânico técnico diz o valor exato: o jogador pode aplicar a sugestão com um toque.
+    if (saida) saida.sugestao = Object.fromEntries(itens.slice(0, 2).map((x) => [x.k, x.valor]));
     return `Mecânico: ${itens.slice(0, 2).map((x) => `${x.nome}, ${x.acao}`).join('. ')}.`;
   }
 
@@ -1524,8 +1563,8 @@
     const saida = {
       setup: { ...fds.setup }, pneu: pneu.tipo, usoPneu: Math.round(pneu.uso), tempo, posicao, diferenca: tempo - melhorGeral,
       frases: Kart.feedbackPiloto(e, limitar(estado.piloto.sensibilidade + (estado.piloto.moral - 60) / 3, 10, 95), rnd),
-      dica: dicaDaSaida(estado, e, pista, cond, pneu.tipo, rnd),
     };
+    saida.dica = dicaDaSaida(estado, e, pista, cond, pneu.tipo, rnd, saida);
     if (cond.molhado && pneu.tipo === 'slick') saida.frases.unshift('Está molhado! Com o pneu macio não dá pra andar.');
     if (pneu.uso > 20) saida.frases.push('Os pneus já estão no fim, difícil saber se o problema é o acerto.');
     saida.recorde = conferirRecorde(estado, [{ id: 'jogador', tempo }, ...estado.rivais.map((r, i) => ({ id: r.id, tempo: tempos[i] }))], 'treino');
@@ -2367,7 +2406,7 @@
   const Carreira = {
     sortearNomesEquipes, usarNomesEquipes, categoriaDe, equipesDaCategoria, PIT_F4,
     VAGAS_SUBIDA, IDADE_F4, motorPedeRevisao, equipesDisponiveis, ATRIBUTOS, NOMES_ATRIBUTOS, ETAPAS, etapasDe, VOLTAS_POR_SAIDA, seguir, pendenciasEtapa, PORTES, porteDe, equipesIniciais, humor, sessaoPsicologo, precoPsicologo, migrar, efeitoCabeca, APOIO_FAMILIA, SAIDAS_TREINO, SAIDAS_GRATIS, saidasTreino, HORAS_REVISAO, MAX_PATROCINIOS,
-    compostoDaEtapa, compostoUnico, secoDaEtapa, pneuValeNaEtapa,
+    podeAjudaPneus, ajudaPneus, compostoDaEtapa, compostoUnico, secoDaEtapa, pneuValeNaEtapa,
     investirPonto, devolverPonto, custoPonto, PISO_ATRIBUTO, TETO_CATEGORIA, POTENCIAL_MAXIMO, pontosEvolucaoDa, EVOLUCAO_AUTOMATICA,
     PONTOS_BASE_EVOLUCAO, BONUS_EVOLUCAO, BONUS_ATE_P10, MAX_BONUS_VITORIAS, bonusPosicao, bonusVitorias,
     limiteEmprestimo, simularEmprestimo, pegarEmprestimo, quitarEmprestimo, valorQuitacao, PRAZOS_EMPRESTIMO, MULTA_ATRASO,
@@ -2377,7 +2416,7 @@
     textoMeta, DURACOES_PATROCINIO, duracoesPatrocinio, aceitarPatrocinio, recusarPatrocinio, aceitarProposta, recusarProposta,
     esperaTemporada, liberarEspera, ESPERA_TEMPORADA_MS, pistaAtual, climaAtual, leituraPista, recordePista, iniciarFimDeSemana, pularEtapa, definirSetup, escolherPneu, saidaTreino, pedirSugestao,
     irParaClassificacao, classificar, criarCorrida, concluirCorrida, anotarCorrida, concluirEtapa, nomeDe,
-    classificacaoCampeonato, posicaoNoCampeonato, proximaTemporada, companheiro, recordesCarreira, CONQUISTAS, conferirConquistas, nomeDoPiloto, rivalCarreira, desafioDaSemana, desafioLiberado, desafioModalPendente, desafioAtivo, aceitarDesafio, declinarDesafio, premioMedalha, estadoDesafio, tentarDesafio, ajustarDesafio, voltasDesafio, TENTATIVAS_DESAFIO, podeEncerrar, encerrarCarreira, galeriaDaFama, IDADE_APOSENTADORIA, concluirSprint, ordemLargada, sprintPendente, voltasSprint, PONTOS_SPRINT, usaCompostos, escolherComposto, vidaComposto, compostoMontado, quatroPneus, tiposPneu, nomePneu, vidaDoPneu, faltaNoEstoque, estoqueImpede, compostosMinimos, COMPOSTO_DO_TIPO, TIPO_DO_COMPOSTO,
+    classificacaoCampeonato, posicaoNoCampeonato, proximaTemporada, companheiro, recordesCarreira, CONQUISTAS, conferirConquistas, nomeDoPiloto, rivalCarreira, desafioDaSemana, desafioLiberado, desafioModalPendente, desafioAtivo, aceitarDesafio, declinarDesafio, premioMedalha, estadoDesafio, tentarDesafio, ajustarDesafio, voltasDesafio, TENTATIVAS_DESAFIO, podeEncerrar, encerrarCarreira, galeriaDaFama, IDADE_APOSENTADORIA, concluirSprint, ordemLargada, sprintPendente, voltasSprint, PONTOS_SPRINT, usaCompostos, escolherComposto, vidaComposto, compostoMontado, quatroPneus, tiposPneu, nomePneu, vidaDoPneu, faltaNoEstoque, podeAjudaPneus, ajudaPneus, estoqueImpede, compostosMinimos, COMPOSTO_DO_TIPO, TIPO_DO_COMPOSTO,
   };
   if (typeof module === 'object' && module.exports) module.exports = Carreira;
   else root.BoxCarreira = Carreira;

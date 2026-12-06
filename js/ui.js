@@ -53,6 +53,17 @@
   function salvar() {
     if (estado) avisarConquistas(C.conferirConquistas(estado));
     BoxSave.gravar(CHAVE_SAVE, JSON.stringify(estado));
+    sincronizarLembretes();
+  }
+  // Lembretes locais: quando a próxima temporada abre (só sem o Premium) e quando o desafio do dia fica pronto.
+  function sincronizarLembretes() {
+    if (!estado || !BoxExtras.nativo) return;
+    if (!BoxPremium.ativo && estado.espera && estado.espera.ate) {
+      const quando = Date.now() + Math.max(0, C.esperaTemporada(estado));
+      BoxExtras.lembrar('temporada', BoxI18n.traduzir('Temporada liberada!'), BoxI18n.traduzir('A próxima temporada já abriu. Vem correr!'), quando);
+    } else BoxExtras.cancelar('temporada');
+    if (BoxPremium.ativo && estado.desafioProximo) BoxExtras.lembrar('desafio', BoxI18n.traduzir('Desafio do dia'), BoxI18n.traduzir('Tem um desafio novo esperando no paddock.'), estado.desafioProximo);
+    else BoxExtras.cancelar('desafio');
   }
   function carregar() {
     try { return JSON.parse(BoxSave.ler(CHAVE_SAVE)); } catch (e) { return null; }
@@ -809,6 +820,7 @@
   function avisarConquistas(novas) {
     if (!novas.length) return;
     // Espera a tela nova aparecer (ir() limpa os avisos) para o aviso não sumir.
+    BoxExtras.vibrar('sucesso');
     setTimeout(() => aviso(novas.length === 1 ? `Conquista: ${novas[0].nome}!` : `${novas.length} conquistas novas!`, 'estrela'), 60);
   }
 
@@ -1045,6 +1057,7 @@
       <h3 id="folha-titulo">${impede ? 'Não dá para correr' : pend.length ? 'Antes de ir…' : 'Tudo pronto!'}</h3>
       ${impede ? `<p class="aviso">${esc(impede)}</p>` : ''}
       ${pend.length ? pend.map((x) => `<div class="pendencia"><span>${esc(x.texto)}</span>${botaoResolver(x.id)}</div>`).join('') : '<p class="fraco">Pneus e motor em dia.</p>'}
+      ${impede && C.podeAjudaPneus(estado) ? `<button class="grande ajuda-pneus" data-acao="ajuda-pneus">${ic('coracao')}Pedir pneus usados à equipe <small>1× por temporada</small></button>` : ''}
       <div class="botoes-2"><button data-acao="fechar-checagem">Voltar</button>
         <button class="${pend.length ? '' : 'principal'}" data-acao="ir-fds-confirmado" ${impede ? 'disabled' : ''}>${pend.length && !impede ? 'Ir mesmo assim' : 'Ir para o treino livre'}</button></div>
     </div></div>`;
@@ -1166,6 +1179,7 @@
           <div class="chips chips-pista">${chipTipo(pista.tipo, `chip-pista c-${pista.tipo}`)}${chip(`${ic('montanha')}${pista.altitude} m`, 'chip-pista c-alt')}${chip(esc(pista.local), 'chip-pista c-local')}${chipComposto()}</div>
           <button class="ver-pista" data-acao="ver-pista"><span class="ver-pista-texto"><b>Ver pista</b><small>Retas, curvas, zebras e asfalto</small></span><span aria-hidden="true">›</span></button>
           ${chipRival()}
+          ${!estado.motorQuebrado && !semDinheiro ? '<button class="principal grande cta-etapa" data-acao="ir-fds">Ir para o treino livre</button>' : ''}
         </div>
         <div class="climas">${climaBloco('Manhã', clima.manha, clima.nuvens)}${climaBloco('Tarde', clima.tarde, clima.nuvens)}${botaoAjuda('clima')}</div>
         <div class="hero-acao">
@@ -1174,7 +1188,7 @@
             : tile('Custo da etapa', estado.contrato && estado.contrato.custoEtapa === 0 ? 'Grátis' : `−${reais(custo)}`, estado.contrato && estado.contrato.custoEtapa === 0 ? '' : 'negativo')}
           ${estado.motorQuebrado ? blocoRetifica(custo) : semDinheiro
             ? '<button class="grande" data-acao="pular-etapa" data-confirmar="Confirmar: ficar fora">Ficar fora da etapa</button>'
-            : '<button class="principal grande" data-acao="ir-fds">Ir para o treino livre</button>'}
+            : ''}
         </div>
       </div>
     </section>`;
@@ -1707,6 +1721,7 @@
       ${cartaoRecordes()}
       ${cartaoOlheiros()}
       ${cartaoConquistas()}
+      ${cartao('Preferências', `<button class="grande" data-acao="alternar-vibracao" aria-pressed="${BoxExtras.vibracaoLigada()}">${BoxExtras.vibracaoLigada() ? 'Vibração: ligada' : 'Vibração: desligada'}</button>`)}
       ${cartao(`Campeonato ${estado.ano}`, graficoPosicao(estado.evolucao.filter((e) => e.ano === estado.ano && e.campeonato === estado.campeonato).map((e) => ({ rotulo: `Etapa ${e.etapa}`, curto: `E${e.etapa}`, pos: e.pos }))))}
       ${estado.temporadas.length >= 2 ? cartao('Carreira', graficoPosicao(estado.temporadas.map((t) => ({ rotulo: `${t.ano} ${C.campeonato(t.campeonato).curto}`, curto: String(t.ano), pos: t.pos })))) : ''}
       ${cartao('Últimas corridas', ultimos.length
@@ -2308,10 +2323,11 @@
     const maisSaidas = restantes <= 1 && !BoxPremium.ativo
       ? `<button class="grande premium-trancado" data-acao="premium" data-motivo="Sem o Premium são ${C.SAIDAS_GRATIS} saídas no treino livre. Com ele, ${C.SAIDAS_TREINO}.">${ic('cadeado')}Mais ${C.SAIDAS_TREINO - C.SAIDAS_GRATIS} saídas · Premium</button>` : '';
     return `<div class="corrida">
+      <nav class="atalhos-fds" aria-label="Seções"><button data-acao="ir-secao" data-alvo=".cartao-acerto-fds">Acerto</button><button data-acao="ir-secao" data-alvo=".cartao-pneu">Pneus</button>${treino ? '<button data-acao="ir-secao" data-alvo=".cartao-radio">Rádio</button>' : ''}</nav>
       <div class="coluna">
-        ${cartao(treino ? 'Treino livre' : 'Classificação', `${condicaoChips(treino ? 'treino' : 'quali')}${leitura(fds.sessao)}${editorSetup()}`, { ajuda: treino ? (Kart.monoposto() ? 'setupF4' : 'setup') : 'quali', classe: 'cartao-acerto' })}
+        ${cartao(treino ? 'Treino livre' : 'Classificação', `${condicaoChips(treino ? 'treino' : 'quali')}${leitura(fds.sessao)}${editorSetup()}`, { ajuda: treino ? (Kart.monoposto() ? 'setupF4' : 'setup') : 'quali', classe: 'cartao-acerto cartao-acerto-fds' })}
         ${cartaoMecanico()}
-        ${cartao('Pneu', `${pneusVisuais(true)}${aviseGasto()}${dicaAmaciar()}${botoesComprarPneu()}`)}
+        ${cartao('Pneu', `${pneusVisuais(true)}${aviseGasto()}${dicaAmaciar()}${botoesComprarPneu()}`, { classe: 'cartao-pneu' })}
         <div class="acoes ${treino ? 'acoes-linha' : ''}">
           ${treino
             ? `${maisSaidas}
@@ -2327,6 +2343,7 @@
           <div class="fraco mini">${esc(Kart.descreverSetup(s.setup))}</div>
           ${s.frases.map((f) => `<div class="bolha piloto">${icone('piloto')}<p>${onda(f)}${esc(f)}</p></div>`).join('')}
           ${s.dica ? `<div class="bolha mecanico">${icone('chave')}<p>${onda(s.dica)}${esc(s.dica.replace(/^Mecânico: /, ''))}</p></div>` : ''}
+          ${i === 0 && treino && restantes && s.sugestao ? `<button class="grande aplicar-dica" data-acao="aplicar-dica">${ic('chave')}Aplicar a sugestão do mecânico</button>` : ''}
           ${i === 0 && treino && restantes ? botaoAjustar : ''}
         </div>`).join('') : `<p class="vazio">${ic('radio')}Ajuste o ${Kart.veiculo} e saia para a pista.</p>`, { ajuda: 'radio', classe: 'cartao-radio', extra: painelRadio() })}
       ${treino ? cartaoTelemetria(saidas[0]) : ''}
@@ -2573,7 +2590,7 @@
     if (sc && !memo.sc) aviso('Safety car na pista!', 'alerta');
     else if (!sc && memo.sc) aviso('Relargada!', 'bandeira');
     else if (corrida.molhado && !memo.molhado) aviso('Começou a chover!', 'chuva');
-    else if (!eu.fora && eu.pos !== memo.pos) aviso(eu.pos < memo.pos ? `▲ Você subiu para P${eu.pos}` : `▼ Você caiu para P${eu.pos}`);
+    else if (!eu.fora && eu.pos !== memo.pos) { aviso(eu.pos < memo.pos ? `▲ Você subiu para P${eu.pos}` : `▼ Você caiu para P${eu.pos}`); if (eu.pos < memo.pos) BoxExtras.vibrar('leve'); }
     const rival = estado.seguindo && corrida.carros.find((c) => c.id === estado.seguindo);
     if (rival && rival.fora && !memo.rivalFora) aviso(`${sigla(rival.piloto.nome)} está fora: ${statusFora(rival.motivoFora).toLowerCase()}`, 'estrela');
     memo.pos = eu.pos;
@@ -2602,9 +2619,15 @@
       return;
     }
     C.concluirCorrida(estado, corrida);
+    const resFinal = estado.fds && estado.fds.resultado;
     corrida = null;
     salvar();
     ir({ nome: 'fds' });
+    if (resFinal && !resFinal.fora) {
+      BoxExtras.vibrar(resFinal.pos <= 3 ? 'sucesso' : 'medio');
+      // Depois de um pódio, com algumas corridas jogadas, vale pedir a avaliação (o iOS decide se mostra).
+      if (resFinal.pos <= 3 && estado.historico.length >= 3) BoxExtras.avaliar('1');
+    } else BoxExtras.vibrar('aviso');
   }
 
   const sinal = (n) => (n > 0 ? `+${n}` : `${n}`);
@@ -2840,6 +2863,7 @@
           ${destaque('carteira', 'Ganhos no ano', ganhos ? `+US$ ${kmil(ganhos)}` : '—', ganhos ? '' : 'Sem prêmios este ano')}
           ${destaque('estrela', 'Propostas', estado.propostas.length || r.f4Espera ? 'Chegaram!' : '—', estado.propostas.length ? `${estado.propostas.length} na mesa` : r.f4Espera ? 'F4 guardada' : 'Nenhuma este ano')}
         </div>`)}
+        ${bloco(`<button class="grande compartilhar" data-acao="compartilhar-temporada">${ic('estrela')}Compartilhar resultado</button>`)}
         ${bloco(tituloMundial && C.podeEncerrar(estado) ? cartaoDecisaoTitulo(r) : '<button class="principal grande" data-acao="ver-relatorio">Continuar</button>')}
       </div>`;
 
@@ -3400,13 +3424,50 @@
         render();
         break;
       case 'largar':
+        BoxExtras.vibrar('forte');
         corrida = C.criarCorrida(estado);
         estado.fds.sessao = 'corrida';
         ir({ nome: 'fds', pausado: false });
         break;
       case 'modo-corrida': {
         const eu = corrida.carros.find((c) => c.jogador);
-        if (eu && !eu.fora && !corrida.terminou) { eu.modo = ['atacar', 'poupar'].includes(alvo.dataset.modo) ? alvo.dataset.modo : 'normal'; desenharModos(eu); }
+        if (eu && !eu.fora && !corrida.terminou) { eu.modo = ['atacar', 'poupar'].includes(alvo.dataset.modo) ? alvo.dataset.modo : 'normal'; desenharModos(eu); BoxExtras.vibrar('leve'); }
+        break;
+      }
+      case 'alternar-vibracao':
+        BoxExtras.ligarVibracao(!BoxExtras.vibracaoLigada());
+        BoxExtras.vibrar('leve');
+        render();
+        break;
+      case 'compartilhar-temporada': {
+        const r = estado.relatorio;
+        const camp = C.campeonato(r.campeonato);
+        const frase = r.pos === 1 ? 'Campeão!' : r.pos === 2 ? 'Vice-campeão' : r.pos === 3 ? 'Pódio no campeonato' : 'Temporada concluída';
+        BoxExtras.compartilhar({
+          rotulo: `${BoxI18n.traduzir(camp.nome)} · ${r.ano}`, frase: BoxI18n.traduzir(frase), pos: r.pos, nome: estado.piloto.nome,
+          detalhe: `${r.pontos} ${BoxI18n.idioma === 'en' ? 'points' : 'pontos'} · ${(C.equipeBase(estado.equipeId) || {}).nome || ''}`, ouro: r.pos <= 3,
+          marca: 'Super Licence', rodape: 'From kart to world champion',
+        }, `${estado.piloto.nome}: P${r.pos} · ${BoxI18n.traduzir(camp.nome)} ${r.ano}. #SuperLicence`).then((ok) => { if (!ok) aviso('Não deu para compartilhar agora.', 'alerta'); });
+        break;
+      }
+      case 'ir-secao': {
+        const alvoEl = app.querySelector(alvo.dataset.alvo);
+        if (alvoEl) {
+          const topoFixo = (document.querySelector('.topo-mini') ? document.querySelector('.topo-mini').offsetHeight : 52) + 46;
+          const y = alvoEl.getBoundingClientRect().top + window.scrollY - topoFixo;
+          window.scrollTo({ top: Math.max(0, y), behavior: menosMovimento() ? 'auto' : 'smooth' });
+          app.querySelectorAll('.atalhos-fds button').forEach((b) => b.classList.toggle('ativo', b === alvo));
+        }
+        break;
+      }
+      case 'ajuda-pneus': {
+        const r = C.ajudaPneus(estado);
+        if (r.ok) { salvar(); render(); aviso('A equipe emprestou pneus usados. Boa corrida!', 'coracao'); } else aviso(r.erro, 'alerta');
+        break;
+      }
+      case 'aplicar-dica': {
+        const ult = estado.fds && estado.fds.saidas[estado.fds.saidas.length - 1];
+        if (ult && ult.sugestao) { C.definirSetup(estado, ult.sugestao); salvar(); render(); aviso('Sugestão aplicada: confira os knobs e treine de novo.', 'chave'); }
         break;
       }
       case 'abrir-box':
@@ -3420,6 +3481,7 @@
         if (eu && !eu.fora && !corrida.terminou) {
           eu.boxPedido = alvo.dataset.pneu;
           Engine.registrar(corrida, 'Box pedido: entra na próxima volta', 'box', eu.id);
+          BoxExtras.vibrar('medio');
         }
         fecharBoxAgora(true);
         break;
@@ -3453,6 +3515,7 @@
         window.scrollTo(0, 0);
         break;
       case 'voltar-paddock':
+        BoxExtras.permitirLembretes();
         // Sem o Premium, um anúncio a cada 2 corridas, já fora da tela de resultado.
         BoxAnuncios.depoisDaCorrida(BoxPremium.ativo).then((viu) => { if (viu) avisoSemAnuncios(); });
         C.concluirEtapa(estado);

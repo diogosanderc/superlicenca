@@ -1549,3 +1549,35 @@ test('sem dinheiro no fim da temporada: ajuda única da família, e só uma vez'
   falirNoFim();
   assert.strictEqual(e.fase, 'falencia');
 });
+
+test('ajuda de pneus: sem dinheiro e sem pneu, a equipe empresta jogos usados uma vez por temporada', () => {
+  const e = Carreira.novoJogo({ seed: 21, equipeId: 'fulmine' });
+  e.dinheiro = 1e6;
+  e.relatorio = { opcoes: ['f2'], equipes: ['f2-prima'], premios: [], bonus: [], ano: e.ano, campeonato: e.campeonato, pos: 1, pontos: 0, campeao: 'x', podio: [] };
+  e.fase = 'relatorio';
+  assert.ok(Carreira.proximaTemporada(e, 'f2', 'f2-prima').ok !== false);
+  e.fase = 'paddock';
+  e.pneus = [];
+  e.dinheiro = 0;
+  assert.ok(Carreira.estoqueImpede(e));
+  assert.ok(Carreira.podeAjudaPneus(e));
+  assert.ok(Carreira.ajudaPneus(e).ok);
+  assert.strictEqual(Carreira.estoqueImpede(e), null);
+  assert.ok(e.pneus.every((p) => p.uso > 0), 'pneus emprestados são usados');
+  // só uma vez por temporada
+  e.pneus = [];
+  assert.ok(!Carreira.podeAjudaPneus(e));
+  assert.ok(!Carreira.ajudaPneus(e).ok);
+});
+
+test('mecânico técnico guarda a sugestão exata para aplicar com um toque', () => {
+  const Kart2 = require('../js/kart.js');
+  const e = Carreira.novoJogo({ seed: 5, equipeId: 'fulmine' });
+  e.dinheiro = 1e6;
+  Carreira.iniciarFimDeSemana(e);
+  const clima = Carreira.climaAtual(e);
+  const cond = Kart2.condicao(clima, 'treino', false);
+  const rnd = Object.assign(() => 0.5, { gauss: () => 0 });
+  const r = Kart2.analiseTecnica(e.fds.setup, Carreira.pistaAtual(e), cond, 'slick', 90, rnd);
+  assert.ok(r.itens.length >= 0 && r.itens.every((x) => typeof x.k === 'string' && typeof x.valor === 'number'));
+});

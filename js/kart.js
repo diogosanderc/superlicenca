@@ -553,7 +553,7 @@
       .filter((x) => x.d !== 0 && x.peso >= 0.02)
       .sort((a, b) => b.peso - a.peso)
       .slice(0, 3)
-      .map((x) => ({ nome: M.AJUSTES[x.k].nome, acao: acaoAjuste(x.k, x.d, alvo) }));
+      .map((x) => ({ k: x.k, valor: alvo[x.k], nome: M.AJUSTES[x.k].nome, acao: acaoAjuste(x.k, x.d, alvo) }));
     // lista: "Nome do ajuste: o que fazer", sempre com o mesmo nome que aparece na tela.
     const lista = itens.map((x) => `${x.nome}: ${x.acao}`);
     return { itens, lista: lista.length ? lista : ['O acerto está no ponto. Não mexe em nada.'], alvo };

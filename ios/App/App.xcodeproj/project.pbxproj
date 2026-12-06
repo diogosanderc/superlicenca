@@ -10,6 +10,7 @@
 		400FC7B030E4048A83CE7AAF /* BridgeViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0233CCB8C3F98DFA90659329 /* BridgeViewController.swift */; };
 		7C3A1E2B5D4F6A8B9C0D1E2F /* PremiumPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C3A1E2B5D4F6A8B9C0D1E30 /* PremiumPlugin.swift */; };
 		8D4B2F3C6E5A7B9C0D1E2F31 /* AnunciosPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D4B2F3C6E5A7B9C0D1E2F32 /* AnunciosPlugin.swift */; };
+		9E5C3A4D7F6B8C0D1E2F3A50 /* ExtrasPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E5C3A4D7F6B8C0D1E2F3A51 /* ExtrasPlugin.swift */; };
 		5132FC43CD255EADD85F9925 /* GoogleMobileAds in Frameworks */ = {isa = PBXBuildFile; productRef = 502DDEF9A7E4328042E05BB3 /* GoogleMobileAds */; };
 		2FAD9763203C412B000D30F8 /* config.xml in Resources */ = {isa = PBXBuildFile; fileRef = 2FAD9762203C412B000D30F8 /* config.xml */; };
 		4D22ABE92AF431CB00220026 /* CapApp-SPM in Frameworks */ = {isa = PBXBuildFile; productRef = 4D22ABE82AF431CB00220026 /* CapApp-SPM */; };
@@ -27,6 +28,7 @@
 		0233CCB8C3F98DFA90659329 /* BridgeViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BridgeViewController.swift; sourceTree = "<group>"; };
 		7C3A1E2B5D4F6A8B9C0D1E30 /* PremiumPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PremiumPlugin.swift; sourceTree = "<group>"; };
 		8D4B2F3C6E5A7B9C0D1E2F32 /* AnunciosPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnunciosPlugin.swift; sourceTree = "<group>"; };
+		9E5C3A4D7F6B8C0D1E2F3A51 /* ExtrasPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExtrasPlugin.swift; sourceTree = "<group>"; };
 		9E5C3A4D7F6B8C0D1E2F3A44 /* Produtos.storekit */ = {isa = PBXFileReference; lastKnownFileType = text; path = Produtos.storekit; sourceTree = "<group>"; };
 		2FAD9762203C412B000D30F8 /* config.xml */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = config.xml; sourceTree = "<group>"; };
 		50379B222058CBB4000EE86E /* capacitor.config.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; path = capacitor.config.json; sourceTree = "<group>"; };
@@ -88,6 +90,7 @@
 				0233CCB8C3F98DFA90659329 /* BridgeViewController.swift */,
 				7C3A1E2B5D4F6A8B9C0D1E30 /* PremiumPlugin.swift */,
 				8D4B2F3C6E5A7B9C0D1E2F32 /* AnunciosPlugin.swift */,
+				9E5C3A4D7F6B8C0D1E2F3A51 /* ExtrasPlugin.swift */,
 			);
 			path = App;
 			sourceTree = "<group>";
@@ -187,6 +190,7 @@
 				400FC7B030E4048A83CE7AAF /* BridgeViewController.swift in Sources */,
 				7C3A1E2B5D4F6A8B9C0D1E2F /* PremiumPlugin.swift in Sources */,
 				8D4B2F3C6E5A7B9C0D1E2F31 /* AnunciosPlugin.swift in Sources */,
+				9E5C3A4D7F6B8C0D1E2F3A50 /* ExtrasPlugin.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -334,7 +338,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 3;
+				CURRENT_PROJECT_VERSION = 4;
 				DEVELOPMENT_TEAM = 2H5Z26H77P;
 				INFOPLIST_FILE = App/Info.plist;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.racing-games";
@@ -343,7 +347,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0.2;
+				MARKETING_VERSION = 1.0.3;
 				OTHER_SWIFT_FLAGS = "$(inherited) \"-D\" \"COCOAPODS\" \"-DDEBUG\"";
 				PRODUCT_BUNDLE_IDENTIFIER = com.diogosander.superlicenca;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -358,7 +362,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 3;
+				CURRENT_PROJECT_VERSION = 4;
 				DEVELOPMENT_TEAM = 2H5Z26H77P;
 				INFOPLIST_FILE = App/Info.plist;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.racing-games";
@@ -367,7 +371,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0.2;
+				MARKETING_VERSION = 1.0.3;
 				PRODUCT_BUNDLE_IDENTIFIER = com.diogosander.superlicenca;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "";

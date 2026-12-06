@@ -10,6 +10,7 @@ class BridgeViewController: CAPBridgeViewController {
     override open func capacitorDidLoad() {
         bridge?.registerPluginInstance(PremiumPlugin())
         bridge?.registerPluginInstance(AnunciosPlugin())
+        bridge?.registerPluginInstance(ExtrasPlugin())
     }
 
     override open var supportedInterfaceOrientations: UIInterfaceOrientationMask {

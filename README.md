@@ -191,3 +191,12 @@ subir `MARKETING_VERSION`/`CURRENT_PROJECT_VERSION` no Xcode a cada envio.
 - Pistas de rua, ovais e circuitos com subida e descida; previsão do tempo que muda durante o dia.
 - Preparo físico e redes sociais.
 - Empresário: negocia contratos e fareja propostas furadas.
+
+
+## Novidades da 1.0.3
+
+- **Corrida com decisões:** Atacar / Normal / Poupar (balanceados por simulação: nenhum modo constante domina) e, na F2 e na F1, "Box agora" com escolha do composto.
+- **Treino:** atalhos fixos (Acerto, Pneus, Rádio) e, com o mecânico técnico, "Aplicar a sugestão do mecânico".
+- **Economia:** a equipe empresta pneus usados uma vez por temporada quando o caixa não cobre o que falta para correr.
+- **Extras nativos** (`ios/App/App/ExtrasPlugin.swift`, `js/extras.js`): vibração nos eventos (liga/desliga em Piloto > Preferências), lembretes locais (próxima temporada e desafio do dia), pedido de avaliação depois de um pódio e compartilhar o resultado da temporada como imagem.
+- **Visual:** tabelas e cartões no estilo de tabela profissional em toda a corrida, campeonato, calendário, resultado, fim de temporada e título.

@@ -1989,3 +1989,11 @@ body.na-corrida .toast { top: auto; bottom: calc(14px + env(safe-area-inset-bott
 .box-op .selo-pneu { width: 22px; height: 22px; }
 body.na-corrida .modos-corrida { margin: 0 0 2px; }
 @media (max-height: 700px) { .modo { min-height: 30px; padding: 5px 2px; font-size: 12px; } .modo-box { min-height: 36px; } }
+
+/* Botão principal da etapa logo depois do nome da pista: o caminho até o treino fica curto */
+.cta-etapa { margin-top: 4px; }
+
+/* Atalhos fixos do treino e da classificação: pula direto para Acerto, Pneus ou Rádio */
+.atalhos-fds { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 46px); z-index: 12; display: flex; gap: 6px; padding: 6px; margin: 0 0 8px; background: rgba(11, 13, 18, 0.92); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border: 1px solid #1d222c; border-radius: 12px; }
+.atalhos-fds button { flex: 1; border: 0; background: transparent; box-shadow: none; color: var(--fraco); font-weight: 700; font-size: 13px; padding: 7px 4px; min-height: 0; border-radius: 9px; }
+.atalhos-fds button.ativo { background: #2c3240; color: #fff; }
