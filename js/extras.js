@@ -65,7 +65,7 @@
       // xadrez no canto e faixa vermelha
       for (let y = 0; y < 3; y++) for (let x = 0; x < 9; x++) { g.fillStyle = (x + y) % 2 ? 'rgba(255,255,255,0.10)' : 'rgba(255,255,255,0)'; g.fillRect(660 + x * 46, y * 46, 46, 46); }
       g.fillStyle = '#e10600'; g.fillRect(0, 0, 16, 1350);
-      const fonte = (peso, tam) => `italic ${peso} ${tam}px Saira, "Titillium Web", system-ui, sans-serif`;
+      const fonte = (peso, tam) => `${peso} ${tam}px "Titillium Web", system-ui, sans-serif`;
       g.textAlign = 'center';
       g.fillStyle = '#ffd24a'; g.font = `700 34px "Titillium Web", system-ui, sans-serif`;
       g.fillText(String(dados.rotulo || '').toUpperCase().split('').join(String.fromCharCode(8202)), 540, 210);
