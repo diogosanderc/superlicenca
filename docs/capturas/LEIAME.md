@@ -2,7 +2,6 @@
 
 Cada pasta tem `pt/` (português) e `en/` (inglês), com as mesmas telas:
 `00-abertura`, `01-equipe`, `02-acerto`, `03-ajuda`, `04-corrida`, `05-titulo`, `06-galeria`, `07-garagem`
-(e `pt/08-decisao-titulo.png`, extra, sem versão em inglês). São artes promocionais: título, frase e a tela do jogo dentro de uma moldura.
 
 | Pasta | Tamanho | Onde enviar no App Store Connect |
 |---|---|---|
