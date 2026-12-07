@@ -359,6 +359,10 @@
     camber: 'Entrada de curva', ers: 'Retas', caster: 'Entrada de curva', mapa: 'Retas',
     arrefecimento: 'Retas', rake: 'Curvas rápidas',
   };
+  // Nomes dos ajustes que mexem num trecho da volta (não diz para que lado mexer).
+  function ajustesDoTrecho(trecho) {
+    return M.ORDEM.filter((k) => TRECHO_DO_AJUSTE[k] === trecho).map((k) => M.AJUSTES[k].nome);
+  }
   function telemetria(setup, pista, cond, pneu) {
     const e = erros(setup, acertoIdeal(pista, cond, pneu));
     const d = desequilibrio(e);
@@ -583,7 +587,7 @@
     get ORDEM_AJUSTES() { return M.ORDEM; },
     get veiculo() { return M.veiculo; },
     PNEUS_KART, usarCategoria, categoria, monoposto: () => M.id !== 'kart',
-    setupPadrao, gerarClima, condicao, acertoIdeal, erros, forcaMotor, desequilibrio, efeito, telemetria,
+    setupPadrao, gerarClima, condicao, acertoIdeal, erros, forcaMotor, desequilibrio, efeito, telemetria, ajustesDoTrecho,
     feedbackPiloto, falaCondicoes, diagnostico, dicaMecanico, sugestaoMecanico, analiseTecnica, setupIA, arredondarSetup, pisoPressao, descreverSetup, dicaAjuste,
   };
   if (typeof module === 'object' && module.exports) module.exports = Kart;

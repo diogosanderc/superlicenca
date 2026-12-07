@@ -683,6 +683,7 @@
     document.body.classList.toggle('fds-compacto', tela.nome === 'fds' && !naCorrida);
     const telas = { abertura: telaAbertura, inicio: telaInicio, carregando: telaCarregando, equipe: telaEquipe, paddock: telaPaddock, pista: telaPista, fds: telaFimDeSemana, relatorio: telaRelatorio, fimTemporada: telaFimTemporada, superlicenca: telaSuperlicenca, falencia: telaFalencia, aposentado: telaAposentado, desafio: telaDesafio };
     telas[tela.nome]();
+    if (app.querySelector('[data-tele-graf]')) pontoTele(tela.teleIdx != null ? tela.teleIdx : 0);
     const knobs = app.querySelector('.setup-knobs');
     if (knobs) BoxCarro3D.ligar(app, setupDaAcao(knobs.dataset.acaoSetup), coresPiloto().carro, Kart.monoposto() ? 'f1' : 'kart', extraCores());
     else if (app.querySelector('.garagem [data-carro3d]')) ligarGaragem();
@@ -2358,11 +2359,121 @@
         <button class="compra premium-trancado" data-acao="premium" data-motivo="A telemetria da volta é do Premium."><b>${ic('cadeado')}Ver onde a volta perde tempo</b><span>Premium · telemetria de cada saída</span></button>`, { classe: 'cartao-telemetria' });
     }
     if (!saida) return cartao('Telemetria', `<p class="vazio">${ic('regua')}Faça uma saída para ver onde a volta perde tempo.</p>`, { classe: 'cartao-telemetria', ajuda: 'telemetria' });
-    const t = Kart.telemetria(saida.setup, C.pistaAtual(estado), C.condicaoSessao(estado, 'treino'), saida.pneu);
-    const maior = Math.max(0.05, ...t.trechos.map((x) => x.perda));
-    const linhas = t.trechos.map((x) => `<div class="tele-linha"><span>${esc(x.trecho)}</span><span class="tele-trilho"><i style="width:${Math.max(2, (x.perda / maior) * 100)}%"></i></span><b>${x.perda < 0.005 ? '0' : x.perda.toFixed(2).replace('.', ',')} s</b></div>`).join('');
-    return cartao('Telemetria', `<p class="fraco mini">Saída ${estado.fds.saidas.length}: o acerto custa ${t.total.toFixed(2).replace('.', ',')} s por volta. Onde:</p><div class="telemetria">${linhas}</div>`, { classe: 'cartao-telemetria', ajuda: 'telemetria' });
+    return telemetriaComparativa(saida);
   }
+
+  // ---------- Telemetria comparativa (Premium): sua volta × uma referência ----------
+  const TELE = { L: 26, R: 362, W: 369 };
+  const LETRA_SECO = { slick: 'S', medio: 'M', duro: 'H', chuva: 'W' };
+  function seloTele(tipo) {
+    const cor = { slick: '#ff3b30', medio: '#ffd24a', duro: '#f2f2f2', chuva: '#2f8cff' }[tipo] || '#ff3b30';
+    return seloPneu(LETRA_SECO[tipo] || 'S', cor);
+  }
+  function graficoTele(serieA, serieB, y0, y1, min, max, passo, cursor, area) {
+    const { L, R } = TELE, N = BoxTelemetria.N;
+    const sx = (i) => L + (i / N) * (R - L);
+    const sy = (v) => y1 - ((v - min) / (max - min)) * (y1 - y0);
+    const caminho = (arr) => arr.map((v, i) => `${i ? 'L' : 'M'}${sx(i).toFixed(1)},${sy(v).toFixed(1)}`).join(' ');
+    let grade = '';
+    for (let g = Math.ceil(min / passo) * passo; g <= max; g += passo) grade += `<line x1="${L}" x2="${R}" y1="${sy(g).toFixed(1)}" y2="${sy(g).toFixed(1)}" class="tele-grade"/><text x="${L - 4}" y="${(sy(g) + 3).toFixed(1)}" class="tele-eixo" text-anchor="end">${g}</text>`;
+    const areaSvg = (arr, cls) => (area ? `<path d="M${sx(0)},${y1} ${arr.map((v, i) => `L${sx(i).toFixed(1)},${sy(v).toFixed(1)}`).join(' ')} L${sx(N)},${y1} Z" class="tele-area ${cls}"/>` : '');
+    return `${grade}${areaSvg(serieB, 'ref')}${areaSvg(serieA, 'voce')}<path d="${caminho(serieB)}" class="tele-linha ref"/><path d="${caminho(serieA)}" class="tele-linha voce"/><line class="tele-cursor" x1="${sx(cursor)}" x2="${sx(cursor)}" y1="${y0 - 4}" y2="${y1 + 2}"/>`;
+  }
+  function telemetriaComparativa(saida) {
+    const pista = C.pistaAtual(estado);
+    const cond = C.condicaoSessao(estado, 'treino');
+    const saidas = estado.fds.saidas;
+    const i = saidas.indexOf(saida);
+    const anterior = i > 0 ? saidas[i - 1] : null;
+    const usaAnterior = tela.teleRef === 'anterior' && anterior;
+    const t = Kart.telemetria(saida.setup, pista, cond, saida.pneu);
+    const ant = anterior ? Kart.telemetria(anterior.setup, pista, cond, anterior.pneu) : null;
+    const cat = C.categoriaDe(estado);
+    const dados = usaAnterior
+      ? BoxTelemetria.comparar(pista, cat, t.trechos, ant.trechos, t.total - ant.total)
+      : BoxTelemetria.comparar(pista, cat, t.trechos, [], t.total);
+    tela.teleDados = dados;
+    const cursor = tela.teleIdx != null ? tela.teleIdx : (dados.pior ? Math.round((dados.pior.d / dados.extensao) * BoxTelemetria.N) : Math.round(BoxTelemetria.N * 0.3));
+    tela.teleIdx = cursor;
+    const tempoRef = usaAnterior ? anterior.tempo : saida.tempo - t.total;
+    const nomeRef = usaAnterior ? 'Saída anterior' : 'Volta limpa';
+    const nome = (segs) => String(segs.toFixed(2)).replace('.', ',');
+    const vMax = dados.vmax * 1.04, vMin = Math.floor((Math.min(...dados.voce.v, ...dados.ref.v) * 0.8) / 10) * 10;
+    const passo = dados.vmax > 150 ? 50 : 20;
+    const marcador = (dados.cantos || []).map((c) => { const x = TELE.L + (c.d / dados.extensao) * (TELE.R - TELE.L); return `<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="144" y2="150" class="tele-marca"/><text x="${x.toFixed(1)}" y="160" class="tele-eixo" text-anchor="middle">${c.n}</text>`; }).join('');
+    const faixa = dados.pior ? (() => { const x0 = TELE.L + ((dados.pior.d - dados.extensao * 0.07) / dados.extensao) * (TELE.R - TELE.L), x1 = TELE.L + ((dados.pior.d + dados.extensao * 0.07) / dados.extensao) * (TELE.R - TELE.L); return `<rect x="${Math.max(TELE.L, x0).toFixed(1)}" y="8" width="${(Math.min(TELE.R, x1) - Math.max(TELE.L, x0)).toFixed(1)}" height="136" class="tele-faixa"/>`; })() : '';
+    const trechoMaior = t.trechos.find((x) => x.perda >= 0.02);
+    const ajustes = trechoMaior ? Kart.ajustesDoTrecho(trechoMaior.trecho) : [];
+    const igual = usaAnterior && Math.abs(t.total - ant.total) < 0.02;
+    const dica = igual ? '<p class="tele-dica ok">Você não mexeu no acerto desde a saída anterior: as duas voltas são iguais.</p>'
+      : !trechoMaior || t.total < 0.02
+      ? '<p class="tele-dica ok">O acerto está no ponto: a sua volta acompanha a referência.</p>'
+      : `<p class="tele-dica"><b>${dados.pior ? `Perde cerca de ${nome(dados.pior.segs)} s na curva ${dados.pior.n}.` : `O acerto custa ${nome(t.total)} s por volta.`}</b><br>${ajustes.length ? `O maior custo está em ${esc(trechoMaior.trecho.toLowerCase())}. Ajustes que mexem aí: ${ajustes.map((x) => esc(x)).join(', ')}.` : `O maior custo está em ${esc(trechoMaior.trecho.toLowerCase())}.`}</p>`;
+    const gear = cat !== 'kart';
+    return cartao('Telemetria', `
+      <div class="tele-seg" role="group" aria-label="Comparar com">
+        <button class="${usaAnterior ? '' : 'ativo'}" data-acao="tele-ref" data-ref="limpa" aria-pressed="${!usaAnterior}">Volta limpa</button>
+        <button class="${usaAnterior ? 'ativo' : ''}" data-acao="tele-ref" data-ref="anterior" ${anterior ? '' : 'disabled'} aria-pressed="${!!usaAnterior}">Saída anterior</button>
+      </div>
+      <div class="tele-duelo">
+        <div class="tele-pil voce"><div class="tele-nm"><span>Você</span>${seloTele(saida.pneu)}</div><small>Volta ${tempoVolta(saida.tempo)}</small><b class="tele-v"><span id="tele-vv"></span><small>km/h</small></b>${gear ? '<span class="tele-g">Marcha<b id="tele-gv"></b></span>' : ''}
+          <div class="tele-ped"><div>Acel<i><u id="tele-av"></u></i><em id="tele-at"></em></div><div>Freio<i class="fr"><u id="tele-fv"></u></i><em id="tele-ft"></em></div></div></div>
+        <div class="tele-pil ref"><div class="tele-nm"><span>${esc(nomeRef)}</span>${seloTele(usaAnterior ? anterior.pneu : saida.pneu)}</div><small>Volta ${tempoVolta(tempoRef)}</small><b class="tele-v"><span id="tele-rv"></span><small>km/h</small></b>${gear ? '<span class="tele-g">Marcha<b id="tele-rg"></b></span>' : ''}
+          <div class="tele-ped"><div>Acel<i><u id="tele-ra"></u></i><em id="tele-rat"></em></div><div>Freio<i class="fr"><u id="tele-rf"></u></i><em id="tele-rft"></em></div></div></div>
+      </div>
+      <div class="tele-graf" data-tele-graf>
+        <h4><span>Velocidade (km/h)</span><span class="tele-leg"><i class="voce"></i>Você<i class="ref"></i>${esc(nomeRef)}</span></h4>
+        <svg viewBox="0 0 ${TELE.W} 166" id="tele-svg-v" role="img" aria-label="Velocidade ao longo da volta">${faixa}${graficoTele(dados.voce.v, dados.ref.v, 12, 144, vMin, vMax, passo, cursor, false)}${marcador}</svg>
+      </div>
+      <div class="tele-graf" data-tele-graf>
+        <h4><span>Acelerador (%)</span><span class="fraco">curvas numeradas acima</span></h4>
+        <svg viewBox="0 0 ${TELE.W} 92" id="tele-svg-p" role="img" aria-label="Acelerador ao longo da volta">${graficoTele(dados.voce.acel, dados.ref.acel, 8, 84, 0, 100, 50, cursor, true)}</svg>
+      </div>
+      <p class="fraco mini">Toque ou arraste nos gráficos para ver cada ponto da volta. É um modelo da volta, não uma medição real.</p>
+      ${dica}`, { classe: 'cartao-telemetria', ajuda: 'telemetria' });
+  }
+
+  // Atualiza os valores do ponto escolhido (cursor) sem redesenhar a tela.
+  function pontoTele(idx) {
+    const d = tela.teleDados;
+    if (!d) return;
+    const N = BoxTelemetria.N;
+    const i = Math.max(0, Math.min(N, idx));
+    tela.teleIdx = i;
+    const x = TELE.L + (i / N) * (TELE.R - TELE.L);
+    app.querySelectorAll('.tele-cursor').forEach((l) => { l.setAttribute('x1', x); l.setAttribute('x2', x); });
+    const poe = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+    const barra = (id, v) => { const el = document.getElementById(id); if (el) el.style.width = `${v}%`; };
+    const marcha = (v) => Math.max(1, Math.min(8, 1 + Math.floor((v / d.vmax) * 7.4)));
+    const vv = d.voce.v[i], vr = d.ref.v[i];
+    poe('tele-vv', Math.round(vv)); poe('tele-rv', Math.round(vr));
+    poe('tele-gv', marcha(vv)); poe('tele-rg', marcha(vr));
+    barra('tele-av', d.voce.acel[i]); barra('tele-fv', d.voce.freio[i]); barra('tele-ra', d.ref.acel[i]); barra('tele-rf', d.ref.freio[i]);
+    poe('tele-at', `${Math.round(d.voce.acel[i])}%`); poe('tele-ft', `${Math.round(d.voce.freio[i])}%`);
+    poe('tele-rat', `${Math.round(d.ref.acel[i])}%`); poe('tele-rft', `${Math.round(d.ref.freio[i])}%`);
+  }
+  const idxDoToque = (ev, graf) => {
+    const svg = graf.querySelector('svg');
+    const r = svg.getBoundingClientRect();
+    const xv = ((ev.clientX - r.left) / r.width) * TELE.W;
+    return Math.round(((xv - TELE.L) / (TELE.R - TELE.L)) * BoxTelemetria.N);
+  };
+  let arrastandoTele = null;
+  app.addEventListener('pointerdown', (ev) => {
+    const graf = ev.target.closest && ev.target.closest('[data-tele-graf]');
+    if (!graf) return;
+    arrastandoTele = ev.pointerId;
+    try { graf.setPointerCapture(ev.pointerId); } catch (e) { /* segue sem captura */ }
+    pontoTele(idxDoToque(ev, graf));
+  });
+  app.addEventListener('pointermove', (ev) => {
+    if (arrastandoTele !== ev.pointerId) return;
+    const graf = ev.target.closest && ev.target.closest('[data-tele-graf]');
+    if (graf) pontoTele(idxDoToque(ev, graf));
+  });
+  const fimTele = (ev) => { if (arrastandoTele === ev.pointerId) arrastandoTele = null; };
+  app.addEventListener('pointerup', fimTele);
+  app.addEventListener('pointercancel', fimTele);
 
   // Falas do piloto sobre a pista antes da sessão: as pistas do que mudou.
   // Em vez de ocupar a tela com as falas, um botão compacto abre um balão com o que o piloto percebeu.
@@ -3467,6 +3578,11 @@
         if (r.ok) { salvar(); render(); aviso('A equipe emprestou pneus usados. Boa corrida!', 'coracao'); } else aviso(r.erro, 'alerta');
         break;
       }
+      case 'tele-ref':
+        tela.teleRef = alvo.dataset.ref === 'anterior' ? 'anterior' : 'limpa';
+        tela.teleIdx = null;
+        render();
+        break;
       case 'aplicar-dica': {
         const ult = estado.fds && estado.fds.saidas[estado.fds.saidas.length - 1];
         if (ult && ult.sugestao) { C.definirSetup(estado, ult.sugestao); salvar(); render(); aviso('Sugestão aplicada: confira os knobs e treine de novo.', 'chave'); }

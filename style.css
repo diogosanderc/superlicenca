@@ -2001,3 +2001,46 @@ body.na-corrida .modos-corrida { margin: 0 0 2px; }
 /* Corrida: só as 3 letras do sobrenome, em qualquer tela */
 .vivo-sob3 { display: inline; font-size: 15px; letter-spacing: 0.6px; }
 .vivo-id .vivo-sigla { font-size: 13px; letter-spacing: 0.8px; padding: 1px 8px; margin-right: 0; border-radius: 6px; }
+
+/* ---------- Telemetria comparativa ---------- */
+.tele-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; padding: 3px; background: #12151c; border: 1px solid #1d222c; border-radius: 12px; }
+.tele-seg button { border: 0; background: transparent; box-shadow: none; color: var(--fraco); font-weight: 700; font-size: 13px; padding: 8px 4px; min-height: 0; border-radius: 9px; }
+.tele-seg button.ativo { background: #2c3240; color: #fff; }
+.tele-seg button:disabled { opacity: 0.4; }
+.tele-duelo { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.tele-pil { position: relative; display: grid; gap: 2px; padding: 8px 10px 9px; background: #12151c; border: 1px solid #1d222c; border-left: 4px solid var(--c); border-radius: 12px; }
+.tele-pil.voce { --c: #ff4b3e; }
+.tele-pil.ref { --c: #4aa8ff; }
+.tele-nm { display: flex; justify-content: space-between; align-items: center; font-family: var(--fonte-titulo); font-style: italic; font-weight: 800; font-size: 14px; text-transform: uppercase; }
+.tele-nm .selo-pneu { width: 22px; height: 22px; }
+.tele-pil > small { color: var(--fraco); font-size: 11px; }
+.tele-v { font-family: var(--fonte-titulo); font-style: italic; font-weight: 900; font-size: 32px; line-height: 1; }
+.tele-v small { font-size: 11px; color: var(--fraco); font-style: normal; font-family: var(--fonte); font-weight: 700; margin-left: 3px; }
+.tele-g { position: absolute; right: 10px; top: 34px; text-align: right; font-size: 9px; letter-spacing: 1px; text-transform: uppercase; color: var(--fraco); font-weight: 700; }
+.tele-g b { display: block; border: 1.5px solid #6c7a96; border-radius: 6px; padding: 0 7px; font-size: 17px; color: #fff; font-family: var(--fonte-titulo); font-style: italic; }
+.tele-ped { display: grid; gap: 3px; margin-top: 5px; font-size: 9.5px; font-weight: 700; color: var(--fraco); text-transform: uppercase; }
+.tele-ped > div { display: grid; grid-template-columns: 30px 1fr 30px; gap: 5px; align-items: center; }
+.tele-ped i { display: block; height: 5px; border-radius: 3px; background: #232834; overflow: hidden; }
+.tele-ped u { display: block; height: 100%; width: 0; background: #2fbf71; border-radius: 3px; }
+.tele-ped i.fr u { background: #ff4b3e; }
+.tele-ped em { font-style: normal; text-align: right; color: #cfd5e4; }
+.tele-graf { background: #12151c; border: 1px solid #1d222c; border-radius: 14px; padding: 8px 6px 4px; touch-action: pan-y; cursor: crosshair; }
+.tele-graf h4 { display: flex; justify-content: space-between; padding: 0 4px 2px; font-size: 10.5px; letter-spacing: 1.4px; text-transform: uppercase; color: var(--fraco); font-weight: 700; }
+.tele-leg { text-transform: none; letter-spacing: 0; font-size: 11px; display: flex; align-items: center; gap: 4px; }
+.tele-leg i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; margin-left: 6px; }
+.tele-leg i.voce { background: #ff4b3e; margin-left: 0; }
+.tele-leg i.ref { background: #4aa8ff; }
+.tele-graf svg { display: block; width: 100%; }
+.tele-grade { stroke: #1f2531; stroke-width: 1; }
+.tele-eixo { fill: #8d95a6; font-size: 9px; }
+.tele-marca { stroke: #44506a; }
+.tele-linha { fill: none; stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; }
+.tele-linha.voce { stroke: #ff4b3e; }
+.tele-linha.ref { stroke: #4aa8ff; }
+.tele-area.voce { fill: rgba(255, 75, 62, 0.2); }
+.tele-area.ref { fill: rgba(74, 168, 255, 0.16); }
+.tele-faixa { fill: rgba(255, 75, 62, 0.13); }
+.tele-cursor { stroke: #fff; stroke-width: 1; stroke-dasharray: 3 3; opacity: 0.8; }
+.tele-dica { margin: 0; padding: 10px 12px; border-radius: 12px; background: linear-gradient(90deg, rgba(255, 75, 62, 0.16), #12151c 70%); border: 1px solid rgba(255, 75, 62, 0.45); font-size: 13.5px; line-height: 1.35; }
+.tele-dica.ok { background: rgba(47, 191, 113, 0.1); border-color: rgba(47, 191, 113, 0.4); }
+.tele-ped > div { grid-template-columns: 50px 1fr 30px; }
